@@ -6,5 +6,5 @@ A hobby project, not affiliated with Mercedes-Benz or BMW. Shapes, positions, pa
 check them against a workshop manual and the car's VIN before ordering or repairing anything.
 
 The body shape is adapted from a purchased third-party 3D model.
-The BMW E30 comes from a My Summer Car mod by Ogonek107 and is shown with permission.
+The BMW E30 is adapted from a BeamNG.drive mod by Matissator and is shown with permission.
 Please don't extract or reuse either.
