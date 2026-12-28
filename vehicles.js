@@ -14,9 +14,9 @@ window.SLK_VEHICLES = [
       'model_rear.js', 'model_front.js', 'model_bodyhw.js', 'model_roofmech.js', 'model_interior.js',
       'model_electrical.js', 'model_trunk.js', 'shell_data.js', 'grille.js', 'intake.js',
       'model_shell.js', 'model_nose.js', 'model_headlamps.js', 'model_fit.js', 'prices/powertrain.js',
-      'prices/chassis.js', 'prices/other.js'
+      'prices/chassis.js', 'prices/other.js', 'prices/found.js'
     ],
-    optional: ['guides.js', 'grille.js', 'intake.js', 'prices/powertrain.js', 'prices/chassis.js', 'prices/other.js']
+    optional: ['guides.js', 'grille.js', 'intake.js', 'prices/powertrain.js', 'prices/chassis.js', 'prices/other.js', 'prices/found.js']
   },
   { id: 'e30', name: 'BMW E30', soon: true }
 ];
