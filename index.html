@@ -1473,7 +1473,8 @@ async function start3D(){
     ] };
   }
   const flap = (c, o) => !!o.userData.fuelFlap;
-  const panels = [
+  // a car may bring its own hinges (vehicle.js); the list below is the SLK's
+  const panels = window.SLK_VEHICLE.panels || [
     { key:'hood', label:'Hood', pivot:[.55, .87, 0], axis:'z', angle:46, parts:['ext_hood', 'body_hood_insulator', 'body_hood_latch_upper',
       'elec_washer_nozzle_windshield_l', 'elec_washer_nozzle_windshield_r',
       ['body_hood_hinge_left', c => c.y > .835], ['body_hood_hinge_right', c => c.y > .835], ['elec_washer_hose_heated', c => c.x < 1]],
