@@ -310,6 +310,7 @@ fieldset{border:0;margin:0;padding:0}
 /* price files may assign or extend window.SLK_PRICES; either way entries accumulate */
 (function(){ const all = {}; Object.defineProperty(window, 'SLK_PRICES', { get:() => all, set:v => { if (v !== all) Object.assign(all, v); } }); })();</script>
 <script src="./vehicles.js"></script>
+<script src="./e30/vehicle.js" onerror="this.remove()"></script>
 <script src="./vehicle_loader.js"></script>
 <script type="importmap">
 {"imports":{
