@@ -50,6 +50,8 @@ a{color:var(--accent)}
   padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 header{grid-area:head;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px}
 header p{margin:0;font-size:13px;color:var(--muted)}
+#carPick{margin-left:auto;order:3;font:inherit;font-size:13px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+#carPick option{color:var(--muted);background:var(--panel)}
 #stage{grid-area:stage;position:relative;overflow:hidden;background:var(--stage);min-height:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #views{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
@@ -172,6 +174,7 @@ fieldset{border:0;margin:0;padding:0}
 <div id="app">
   <header>
     <h1>SLK 230 Explorer</h1>
+    <select id="carPick" aria-label="Vehicle"></select>
     <p>2000 R170, M111.973. Shapes are approximate, not factory drawings. 722.6 automatic.</p>
   </header>
 
@@ -306,48 +309,8 @@ fieldset{border:0;margin:0;padding:0}
 <script>window.loadErrors = [];
 /* price files may assign or extend window.SLK_PRICES; either way entries accumulate */
 (function(){ const all = {}; Object.defineProperty(window, 'SLK_PRICES', { get:() => all, set:v => { if (v !== all) Object.assign(all, v); } }); })();</script>
-<script src="./guides.js" onerror="this.remove()"></script>
-<script src="./parts.js" onerror="loadErrors.push('parts.js')"></script>
-<script src="./parts_exterior.js" onerror="loadErrors.push('parts_exterior.js')"></script>
-<script src="./parts_cabin.js" onerror="loadErrors.push('parts_cabin.js')"></script>
-<script src="./parts_mechanical.js" onerror="loadErrors.push('parts_mechanical.js')"></script>
-<script src="./parts_engine.js" onerror="loadErrors.push('parts_engine.js')"></script>
-<script src="./parts_air_fuel.js" onerror="loadErrors.push('parts_air_fuel.js')"></script>
-<script src="./parts_cooling.js" onerror="loadErrors.push('parts_cooling.js')"></script>
-<script src="./parts_driveline.js" onerror="loadErrors.push('parts_driveline.js')"></script>
-<script src="./parts_rear.js" onerror="loadErrors.push('parts_rear.js')"></script>
-<script src="./parts_front.js" onerror="loadErrors.push('parts_front.js')"></script>
-<script src="./parts_bodyhw.js" onerror="loadErrors.push('parts_bodyhw.js')"></script>
-<script src="./parts_roofmech.js" onerror="loadErrors.push('parts_roofmech.js')"></script>
-<script src="./parts_interior.js" onerror="loadErrors.push('parts_interior.js')"></script>
-<script src="./parts_electrical.js" onerror="loadErrors.push('parts_electrical.js')"></script>
-<script src="./parts_trunk.js" onerror="loadErrors.push('parts_trunk.js')"></script>
-<script src="./model.js" onerror="loadErrors.push('model.js')"></script>
-<script src="./model_exterior.js" onerror="loadErrors.push('model_exterior.js')"></script>
-<script src="./model_cabin.js" onerror="loadErrors.push('model_cabin.js')"></script>
-<script src="./model_mechanical.js" onerror="loadErrors.push('model_mechanical.js')"></script>
-<script src="./model_engine.js" onerror="loadErrors.push('model_engine.js')"></script>
-<script src="./model_air_fuel.js" onerror="loadErrors.push('model_air_fuel.js')"></script>
-<script src="./model_cooling.js" onerror="loadErrors.push('model_cooling.js')"></script>
-<script src="./flows.js" onerror="loadErrors.push('flows.js')"></script>
-<script src="./model_driveline.js" onerror="loadErrors.push('model_driveline.js')"></script>
-<script src="./model_rear.js" onerror="loadErrors.push('model_rear.js')"></script>
-<script src="./model_front.js" onerror="loadErrors.push('model_front.js')"></script>
-<script src="./model_bodyhw.js" onerror="loadErrors.push('model_bodyhw.js')"></script>
-<script src="./model_roofmech.js" onerror="loadErrors.push('model_roofmech.js')"></script>
-<script src="./model_interior.js" onerror="loadErrors.push('model_interior.js')"></script>
-<script src="./model_electrical.js" onerror="loadErrors.push('model_electrical.js')"></script>
-<script src="./model_trunk.js" onerror="loadErrors.push('model_trunk.js')"></script>
-<script src="./shell_data.js" onerror="loadErrors.push('shell_data.js')"></script>
-<script src="./grille.js" onerror="this.remove()"></script>
-<script src="./intake.js" onerror="this.remove()"></script>
-<script src="./model_shell.js" onerror="loadErrors.push('model_shell.js')"></script>
-<script src="./model_nose.js" onerror="loadErrors.push('model_nose.js')"></script>
-<script src="./model_headlamps.js" onerror="loadErrors.push('model_headlamps.js')"></script>
-<script src="./model_fit.js" onerror="loadErrors.push('model_fit.js')"></script>
-<script src="./prices/powertrain.js" onerror="this.remove()"></script>
-<script src="./prices/chassis.js" onerror="this.remove()"></script>
-<script src="./prices/other.js" onerror="this.remove()"></script>
+<script src="./vehicles.js"></script>
+<script src="./vehicle_loader.js"></script>
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
@@ -474,7 +437,7 @@ const SELLERS = [
 // Mercedes numbers are searched without the leading A, spaces or dashes
 function searchTerm(id){
   const n = partNumbers(id)[0];
-  if (!n) return { q:'Mercedes SLK230 R170 ' + nameOf(id).replace(/\([^)]*\)/g, '').trim(), byNumber:false };
+  if (!n) return { q:window.SLK_VEHICLE.search + ' ' + nameOf(id).replace(/\([^)]*\)/g, '').trim(), byNumber:false };
   return { q:/^\d-\d-/.test(n) ? n : n.replace(/^A/i, '').replace(/[- ]/g, ''), byNumber:true };
 }
 const searchLinks = id => {
@@ -507,7 +470,9 @@ function sourcing(id, box){
 /* ---------- your repair flags ---------- */
 const STATUS = { todo:'To do', ordered:'Ordered', done:'Done' };
 const flags = new Map();
-const LOCAL_KEY = 'slk-repairs-v1';
+// each car keeps its own repair flags; the SLK keeps the names it started with
+const CAR = window.SLK_VEHICLE, PREFIX = CAR.id === 'slk' ? '' : CAR.id + '~';
+const LOCAL_KEY = CAR.id === 'slk' ? 'slk-repairs-v1' : 'repairs-' + CAR.id + '-v1';
 const store = { ready:false, cloud:null, failed:'' };
 function cleanFlag(d){
   return { status:STATUS[d && d.status] ? d.status : 'todo', qty:Math.min(Math.max(Math.round(Number(d && d.qty)) || 1, 1), 99),
@@ -529,7 +494,7 @@ function save(id){
     return;
   }
   const next = (writes.get(id) || Promise.resolve()).then(() => {
-    const doc = store.cloud.doc(id), f = flags.get(id);
+    const doc = store.cloud.doc(PREFIX + id), f = flags.get(id);
     return f ? doc.set({ ...f }) : doc.delete();
   }).catch(e => { console.error(e); notify('A repair flag could not be saved. Check the connection and change it again.'); })
     .finally(() => { if (writes.get(id) === next) writes.delete(id); });
@@ -557,8 +522,10 @@ async function startStore(){
       if (!store.ready && !snap.docs.length && snap.metadata && snap.metadata.fromCache) return;
       const seen = new Set();
       for (const doc of snap.docs){
-        seen.add(doc.id);
-        if (!writes.has(doc.id)) flags.set(doc.id, cleanFlag(doc.data()));
+        if (PREFIX ? !doc.id.startsWith(PREFIX) : doc.id.includes('~')) continue;   // another car's flag
+        const part = doc.id.slice(PREFIX.length);
+        seen.add(part);
+        if (!writes.has(part)) flags.set(part, cleanFlag(doc.data()));
       }
       for (const key of [...flags.keys()]) if (!seen.has(key) && !writes.has(key)) flags.delete(key);
       store.cloud = col; store.ready = true; store.failed = '';
@@ -618,7 +585,7 @@ function totals(){
 const sortedFlags = () => [...flags.keys()].sort((a, b) =>
   Object.keys(STATUS).indexOf(flags.get(a).status) - Object.keys(STATUS).indexOf(flags.get(b).status) || nameOf(a).localeCompare(nameOf(b)));
 function exportText(){
-  const lines = ['SLK 230 - my repairs', totals(), ''];
+  const lines = [window.SLK_VEHICLE.short + ' - my repairs', totals(), ''];
   for (const id of sortedFlags()){
     const f = flags.get(id), r = rangeOf(id), cur = currencyOf(id);
     lines.push(nameOf(id) + ' [' + STATUS[f.status] + '] x' + f.qty);
