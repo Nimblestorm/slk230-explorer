@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SLK 230 Explorer</title>
+<meta name="claude:search" content="Interactive 3D explorer of a 2000 Mercedes-Benz SLK 230 Kompressor (R170): body, cabin, folding roof, engine bay and drivetrain. Tap parts to see symptoms, removal order, tools, torques and manual pages, and take the car apart with a slider. Shapes are approximate.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f3f4f6; --stage:#e4e8ee; --panel:#ffffff; --text:#17191d; --muted:#596070; --line:#d3d8e0;
+  --accent:#1f5fd0; --accent-text:#ffffff; --sel:#b45309; --repair-bg:#ffe8c2; --repair-text:#7a3d00;
+  --warn-bg:#fff4cc; --warn-text:#6b4e00; --warn-line:#d9a900; --first:#7c3aed;
+  --cardw:min(370px,56%);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#111317; --stage:#1a1e25; --panel:#1f232b; --text:#eceef2; --muted:#a3abba; --line:#353b47;
+    --accent:#6ea2ff; --accent-text:#08152e; --sel:#fbbf24; --repair-bg:#4a2f0b; --repair-text:#ffd694;
+    --warn-bg:#3d3308; --warn-text:#ffe58a; --warn-line:#a68500; --first:#b89cff;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111317; --stage:#1a1e25; --panel:#1f232b; --text:#eceef2; --muted:#a3abba; --line:#353b47;
+  --accent:#6ea2ff; --accent-text:#08152e; --sel:#fbbf24; --repair-bg:#4a2f0b; --repair-text:#ffd694;
+  --warn-bg:#3d3308; --warn-text:#ffe58a; --warn-line:#a68500; --first:#b89cff;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent)}
+input[type=search]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+h1{font-size:17px;margin:0}
+h2{font-size:19px;margin:0;line-height:1.25}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+a{color:var(--accent)}
+
+#app{display:grid;height:100vh;height:100dvh;
+  grid-template-columns:310px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"head head" "side stage" "side dock";
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header{grid-area:head;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px}
+header p{margin:0;font-size:13px;color:var(--muted)}
+#stage{grid-area:stage;position:relative;overflow:hidden;background:var(--stage);min-height:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#views{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#views>*,#animButtons>*{pointer-events:auto}
+#animButtons{display:contents}
+#panels{display:flex;flex-basis:100%;flex-wrap:wrap;gap:6px;pointer-events:none}
+#panels[hidden]{display:none}
+#panels>*{pointer-events:auto}
+#message{position:absolute;left:12px;right:12px;top:110px;max-height:40%;overflow:auto;background:var(--warn-bg);color:var(--warn-text);border:1px solid var(--warn-line);border-radius:10px;padding:10px 14px;white-space:pre-line;z-index:6}
+#dock{grid-area:dock;background:var(--panel);border-top:1px solid var(--line);padding:6px 14px calc(8px + env(safe-area-inset-bottom));min-width:0}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:12px;align-items:center}
+.slider output{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted);font-size:13px}
+#anim{border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:4px}
+#animTop{display:flex;gap:6px;align-items:center}
+#animTop strong{flex:1;min-width:0}
+#animStep{margin:0;font-size:13px;min-height:2.9em;max-height:4.4em;overflow:auto}
+#dockButtons{display:none}
+#flowPick{font:inherit;color:var(--text);min-height:44px;max-width:190px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#flowPick.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#flow .row>*{flex:1 1 0;padding:6px 8px}
+#flowVariant{width:100%;margin-top:6px}
+#flowTop{display:flex;gap:6px;align-items:center}
+#flowTop strong{flex:1;min-width:0}
+#flowText{margin:6px 0 2px;font-size:13px;line-height:1.4;height:5.6em;overflow:auto;-webkit-overflow-scrolling:touch}
+#dock.flowing>.slider,#dock.flowing #dockButtons{display:none}
+.links a{display:block;padding:9px 0;min-height:44px;overflow-wrap:anywhere}
+.links li{margin-bottom:0}
+.links small{display:block;color:var(--muted);margin:-6px 0 4px}
+
+#side{grid-area:side;background:var(--panel);border-right:1px solid var(--line);overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(16px + env(safe-area-inset-bottom));min-height:0}
+#sideTabs{display:none}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row>*{flex:1 1 auto}
+#listTools{margin-bottom:8px}
+#listTools .row{margin-top:6px}
+.group{display:flex;gap:6px;margin-bottom:4px}
+.group .head{flex:1;text-align:left;font-weight:600}
+.group .eye{flex:0 0 76px;font-size:13px}
+.group .eye[aria-pressed="false"]{color:var(--muted);border-style:dashed}
+.items{padding-left:8px;margin-bottom:8px}
+.partbtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;margin-bottom:4px}
+.partbtn[aria-current="true"]{border-color:var(--sel);box-shadow:inset 4px 0 0 var(--sel)}
+.partbtn.first{border-color:var(--first);box-shadow:inset 4px 0 0 var(--first)}
+.badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.badge.repair{background:var(--repair-bg);color:var(--repair-text)}
+.badge.done{border:1px solid var(--line);color:var(--muted)}
+.badge.warn{background:var(--warn-bg);color:var(--warn-text);border:1px solid var(--warn-line)}
+.note{font-size:13px;color:var(--muted);margin:8px 0}
+
+#card{position:absolute;top:0;right:0;bottom:0;width:var(--cardw);background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
+#cardHead{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+#cardTop{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+#cardTop h2{padding-top:8px;min-width:0;overflow-wrap:anywhere}
+#cardTop .row{flex-wrap:nowrap}
+#cardTop .row>*{flex:0 0 auto}
+#expand{display:none}
+#cardActions{margin-top:8px}
+#cardBody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20px;overflow-wrap:anywhere}
+#cardBody ul,#cardBody ol{margin:0;padding-left:20px}
+#cardBody li{margin-bottom:5px}
+#cardBody p{margin:8px 0}
+.unconfirmed{background:var(--warn-bg);color:var(--warn-text);border:1px dashed var(--warn-line);border-radius:10px;padding:2px 12px 8px;margin-top:12px}
+.unconfirmed h3{color:inherit;margin-top:8px}
+.chip{margin:2px 0;border-color:var(--first);text-align:left}
+table{border-collapse:collapse;width:100%}
+td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+td:last-child{text-align:right}
+.ref{display:inline-block;padding:10px 0}
+
+#flagBox,.mine{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+.fields label,.wide{display:block;font-size:13px;color:var(--muted)}
+select.in,input.in,textarea.in{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+textarea.in{min-height:64px;resize:vertical}
+.pn{font-family:ui-monospace,Menlo,Consolas,monospace;user-select:all;-webkit-user-select:all}
+.sellers{display:flex;flex-wrap:wrap;gap:0 14px}
+.sellers a,.offer a{display:inline-block;padding:11px 0;min-height:44px}
+.mine h4{margin:0 0 4px;font-size:15px}
+.total{font-weight:600}
+.caution{background:var(--warn-bg);color:var(--warn-text);border:1px dashed var(--warn-line);border-radius:10px;padding:6px 10px}
+
+fieldset{border:0;margin:0;padding:0}
+.ctl{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+
+@media (min-width:761px){
+  #stage:has(#card:not([hidden])) #views{right:calc(var(--cardw) + 8px)}
+  #stage:has(#card:not([hidden])) #message{right:calc(var(--cardw) + 12px)}
+}
+@media (max-width:760px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "stage" "dock"}
+  header{padding-bottom:6px}
+  header p{font-size:12px}
+  #dockButtons{display:flex;margin-top:4px}
+  #dockButtons button{flex:1}
+  #side{grid-area:stage;z-index:4;display:none;border-right:0}
+  #side.open{display:block}
+  #sideTabs{display:flex;position:sticky;top:-10px;background:var(--panel);padding:8px 0;z-index:1}
+  #side:not([data-tab="options"]) #optionsPane{display:none}
+  #side[data-tab="options"] #partsPane{display:none}
+  #card{top:auto;left:0;width:auto;height:58%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.22)}
+  #card.tall{height:100%;border-radius:0}
+  #expand{display:inline-block}
+  #views button{padding:6px 10px}
+  /* while a system is moving, keep one row so the car is not covered */
+  #stage.flowing #views [data-view]:not([data-view="reset"]),#stage.flowing #animButtons button,#stage.flowing #panelsBtn,#stage.flowing #panels{display:none}
+}
+@media (max-height:500px){
+  header p{display:none}
+  header{padding-bottom:4px}
+  #animStep{min-height:0;max-height:1.5em}
+  #flowText{height:2.8em}
+}
+#hoverTip{position:fixed;z-index:50;pointer-events:none;max-width:260px;padding:4px 8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+#hoverTip[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>SLK 230 Explorer</h1>
+    <p>2000 R170, M111.973. Shapes are approximate, not factory drawings. 722.6 automatic.</p>
+  </header>
+
+  <nav id="side" aria-label="Parts and options">
+    <div id="sideTabs" class="row">
+      <button type="button" data-tab="parts" aria-pressed="true">Parts</button>
+      <button type="button" data-tab="options" aria-pressed="false">Body &amp; options</button>
+      <button type="button" id="sideClose">Close</button>
+    </div>
+
+    <div id="optionsPane">
+      <h3 id="bodyHeading">Body</h3>
+      <div class="slider">
+        <label for="opacity">Opacity</label>
+        <input type="range" id="opacity" min="0" max="100" value="50">
+        <output id="opacityOut">50%</output>
+      </div>
+      <div class="row">
+        <button type="button" id="ghost" aria-pressed="true">Ghost shell</button>
+        <button type="button" id="loadStl">Use my STL as body</button>
+        <input type="file" id="file" accept=".stl" tabindex="-1" aria-label="STL file">
+      </div>
+      <p class="note" id="stlNote">Your file is read on this device only and is not uploaded.</p>
+      <fieldset id="fit" hidden>
+        <span class="ctl">Turn 90 degrees</span>
+        <div class="row">
+          <button type="button" data-turn="x">Pitch X</button>
+          <button type="button" data-turn="y">Turn Y</button>
+          <button type="button" data-turn="z">Roll Z</button>
+        </div>
+        <label class="ctl">Fine heading <input type="range" id="stlYaw" min="-45" max="45" value="0" step="0.5"></label>
+        <label class="ctl">Size <input type="range" id="stlScale" min="-100" max="100" value="0"></label>
+        <label class="ctl">Forward / back <input type="range" id="stlX" min="-150" max="150" value="0"></label>
+        <label class="ctl">Up / down <input type="range" id="stlY" min="-100" max="100" value="0"></label>
+        <label class="ctl">Left / right <input type="range" id="stlZ" min="-100" max="100" value="0"></label>
+        <div class="row">
+          <button type="button" id="stlRefit">Auto fit</button>
+          <button type="button" id="stlRemove">Remove my STL</button>
+        </div>
+      </fieldset>
+    </div>
+
+    <div id="partsPane">
+      <div id="listTools">
+        <input type="search" id="search" placeholder="Search parts or symptoms" aria-label="Search parts or symptoms" autocomplete="off">
+        <div class="row">
+          <button type="button" id="showAll">Show all</button>
+          <button type="button" id="hideAll">Hide all</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </div>
+  </nav>
+
+  <main id="stage">
+    <div id="views">
+      <button type="button" data-view="below">Below</button>
+      <button type="button" data-view="side">Side</button>
+      <button type="button" data-view="top">Top</button>
+      <button type="button" data-view="reset">Reset</button>
+      <button type="button" id="repairs" aria-pressed="false">My repairs</button>
+      <button type="button" id="panelsBtn" aria-expanded="false">Doors and panels</button>
+      <span id="animButtons"></span>
+      <select id="flowPick" aria-label="Show a system moving" hidden><option value="">Show it moving...</option></select>
+      <div id="panels" role="group" aria-label="Open and close" hidden></div>
+    </div>
+    <div id="message" role="status" title="Tap to dismiss" hidden></div>
+    <section id="card" aria-label="Part details" hidden>
+      <div id="cardHead">
+        <div id="cardTop">
+          <h2 id="cardTitle"></h2>
+          <div class="row">
+            <button type="button" id="expand" aria-pressed="false">Expand</button>
+            <button type="button" id="cardClose">Close</button>
+          </div>
+        </div>
+        <div class="badges" id="cardBadges" style="justify-content:flex-start"></div>
+        <div class="row" id="cardActions">
+          <button type="button" id="panelToggle" hidden>Open</button>
+        <button type="button" id="flag" aria-pressed="false">Flag for repair</button>
+          <button type="button" id="isolate" aria-pressed="false">Isolate</button>
+          <button type="button" id="firstOff" aria-pressed="false">Show what comes off first</button>
+        </div>
+      </div>
+      <div id="cardBody"></div>
+    </section>
+  </main>
+
+  <div id="dock">
+    <div id="flow" hidden>
+      <div id="flowTop">
+        <strong id="flowName"></strong>
+        <button type="button" id="flowPlay">Pause</button>
+        <button type="button" id="flowSpeed" aria-label="Animation speed">1x</button>
+        <button type="button" id="flowDone">Done</button>
+      </div>
+      <p id="flowText" aria-live="polite"></p>
+      <div class="row">
+        <button type="button" id="flowPrev">Back</button>
+        <button type="button" id="flowAll">All</button>
+        <button type="button" id="flowNext">Next</button>
+      </div>
+      <button type="button" id="flowVariant" hidden></button>
+    </div>
+    <div id="anim" hidden>
+      <div id="animTop">
+        <strong id="animName"></strong>
+        <button type="button" id="animOpen">Open</button>
+        <button type="button" id="animShut">Close</button>
+        <button type="button" id="animPause">Pause</button>
+        <button type="button" id="animDone">Done</button>
+      </div>
+      <div class="slider">
+        <label for="animScrub">Position</label>
+        <input type="range" id="animScrub" min="0" max="1000" value="0">
+        <output id="animOut">0%</output>
+      </div>
+      <p id="animStep" aria-live="polite"></p>
+    </div>
+    <div class="slider">
+      <label for="explode">Take apart</label>
+      <input type="range" id="explode" min="0" max="100" value="0">
+      <output id="explodeOut">0%</output>
+    </div>
+    <div id="dockButtons" class="row">
+      <button type="button" data-open="parts">Parts list</button>
+      <button type="button" data-open="options">Body &amp; options</button>
+    </div>
+  </div>
+</div>
+
+<script>window.loadErrors = [];
+/* price files may assign or extend window.SLK_PRICES; either way entries accumulate */
+(function(){ const all = {}; Object.defineProperty(window, 'SLK_PRICES', { get:() => all, set:v => { if (v !== all) Object.assign(all, v); } }); })();</script>
+<script src="./guides.js" onerror="this.remove()"></script>
+<script src="./parts.js" onerror="loadErrors.push('parts.js')"></script>
+<script src="./parts_exterior.js" onerror="loadErrors.push('parts_exterior.js')"></script>
+<script src="./parts_cabin.js" onerror="loadErrors.push('parts_cabin.js')"></script>
+<script src="./parts_mechanical.js" onerror="loadErrors.push('parts_mechanical.js')"></script>
+<script src="./parts_engine.js" onerror="loadErrors.push('parts_engine.js')"></script>
+<script src="./parts_air_fuel.js" onerror="loadErrors.push('parts_air_fuel.js')"></script>
+<script src="./parts_cooling.js" onerror="loadErrors.push('parts_cooling.js')"></script>
+<script src="./parts_driveline.js" onerror="loadErrors.push('parts_driveline.js')"></script>
+<script src="./parts_rear.js" onerror="loadErrors.push('parts_rear.js')"></script>
+<script src="./parts_front.js" onerror="loadErrors.push('parts_front.js')"></script>
+<script src="./parts_bodyhw.js" onerror="loadErrors.push('parts_bodyhw.js')"></script>
+<script src="./parts_roofmech.js" onerror="loadErrors.push('parts_roofmech.js')"></script>
+<script src="./parts_interior.js" onerror="loadErrors.push('parts_interior.js')"></script>
+<script src="./parts_electrical.js" onerror="loadErrors.push('parts_electrical.js')"></script>
+<script src="./parts_trunk.js" onerror="loadErrors.push('parts_trunk.js')"></script>
+<script src="./model.js" onerror="loadErrors.push('model.js')"></script>
+<script src="./model_exterior.js" onerror="loadErrors.push('model_exterior.js')"></script>
+<script src="./model_cabin.js" onerror="loadErrors.push('model_cabin.js')"></script>
+<script src="./model_mechanical.js" onerror="loadErrors.push('model_mechanical.js')"></script>
+<script src="./model_engine.js" onerror="loadErrors.push('model_engine.js')"></script>
+<script src="./model_air_fuel.js" onerror="loadErrors.push('model_air_fuel.js')"></script>
+<script src="./model_cooling.js" onerror="loadErrors.push('model_cooling.js')"></script>
+<script src="./flows.js" onerror="loadErrors.push('flows.js')"></script>
+<script src="./model_driveline.js" onerror="loadErrors.push('model_driveline.js')"></script>
+<script src="./model_rear.js" onerror="loadErrors.push('model_rear.js')"></script>
+<script src="./model_front.js" onerror="loadErrors.push('model_front.js')"></script>
+<script src="./model_bodyhw.js" onerror="loadErrors.push('model_bodyhw.js')"></script>
+<script src="./model_roofmech.js" onerror="loadErrors.push('model_roofmech.js')"></script>
+<script src="./model_interior.js" onerror="loadErrors.push('model_interior.js')"></script>
+<script src="./model_electrical.js" onerror="loadErrors.push('model_electrical.js')"></script>
+<script src="./model_trunk.js" onerror="loadErrors.push('model_trunk.js')"></script>
+<script src="./model_fit.js" onerror="loadErrors.push('model_fit.js')"></script>
+<script src="./prices/powertrain.js" onerror="this.remove()"></script>
+<script src="./prices/chassis.js" onerror="this.remove()"></script>
+<script src="./prices/other.js" onerror="this.remove()"></script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+}}
+</script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const narrow = matchMedia('(max-width:760px)');
+const GROUPS = ['Body', 'Roof', 'Cabin', 'Body hardware', 'Body structure', 'Engine bay', 'Engine', 'Cooling', 'Heating and A/C', 'Fuel', 'Electrical',
+  'Transmission', 'Driveline', 'Exhaust', 'Suspension', 'Steering', 'Brakes'];
+
+const messages = [];
+function notify(text){
+  if (!messages.includes(text)) messages.push(text);
+  $('message').textContent = messages.join('\n');
+  $('message').hidden = false;
+}
+$('message').addEventListener('click', () => { $('message').hidden = true; });
+
+/* ---------- data ---------- */
+const arr = v => Array.isArray(v) ? v.filter(x => x !== null && x !== undefined && x !== '') : (v ? [v] : []);
+const titleFromId = id => { const s = id.replace(/^(ext|cab|mech)_/, '').replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
+const info = new Map();
+if (Array.isArray(window.PARTS)) for (const p of window.PARTS) if (p && p.id && !info.has(p.id)) info.set(p.id, p);
+// the data files carry an old preset repair marker; flags now come only from the person using the page
+for (const p of info.values()) if (typeof p.what === 'string') p.what = p.what.replace(/\s*YOUR PLANNED REPAIR(\s*\([^)]*\))?\.?/gi, '');
+if (!info.size) notify('Part information (parts.js) is missing or could not be read. Cards will be empty.');
+const failed = window.loadErrors.filter(f => f !== 'parts.js' && f !== 'model.js');
+if (failed.length) console.warn('Not loaded: ' + failed.join(', '));
+
+const state = { selected:null, isolate:false, firstOff:false, repairs:false, explode:0, opacity:50, ghost:true,
+  hidden:new Set(), query:'' };
+let view = null; // 3D scene, stays null if it cannot start
+let allIds = [...info.keys()];
+
+const nameOf = id => (info.get(id) && info.get(id).name) || titleFromId(id);
+const groupOf = id => (info.get(id) && info.get(id).group) ||
+  (id.startsWith('ext_') ? 'Body' : id.startsWith('cab_') ? 'Cabin' : id.startsWith('mech_') ? 'Engine bay' : 'Other');
+
+/* ---------- "comes off first" matching ---------- */
+const clean = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(w => w.length > 3 ? w.replace(/s$/, '') : w).join(' ');
+// An entry that is just a part id or name means "take that off first". Longer sentences
+// are advice, and any part they mention is only shown as related.
+let keyCache = null, keyCount = -1;
+function partKeys(){
+  if (keyCache && keyCount === allIds.length) return keyCache;
+  const keys = [];
+  for (const id of allIds){
+    const name = nameOf(id);
+    for (const k of new Set([clean(id), clean(name), clean(name.replace(/\([^)]*\)/g, ' '))])) if (k) keys.push([k, id]);
+  }
+  keyCount = allIds.length;
+  return keyCache = keys.sort((a, b) => b[0].length - a[0].length);
+}
+const bareEntry = e => clean(e).replace(/^((remove|disconnect|detach|unbolt|lower|the|a|an|both) )+/, '');
+const isPartName = e => partKeys().some(([k]) => k === bareEntry(e));
+function matchBefore(entry, selfId){
+  const keys = partKeys(), found = new Set();
+  const exact = keys.find(([k]) => k === bareEntry(entry));
+  if (exact) found.add(exact[1]);
+  else {
+    let rest = ' ' + clean(entry) + ' ';
+    for (const [k, id] of keys){
+      if (rest.includes(' ' + k + ' ')){ found.add(id); rest = rest.split(' ' + k + ' ').join(' | '); }
+    }
+  }
+  found.delete(selfId);
+  return [...found];
+}
+function firstOffIds(){
+  const p = info.get(state.selected);
+  return new Set(p ? arr(p.before).flatMap(e => matchBefore(e, state.selected)) : []);
+}
+
+/* ---------- DOM helpers ---------- */
+function el(tag, props, ...kids){
+  const n = document.createElement(tag);
+  Object.assign(n, props || {});
+  n.append(...kids.filter(k => k !== null && k !== undefined));
+  return n;
+}
+function badges(id){
+  const p = info.get(id) || {}, out = [];
+  const f = flags.get(id);
+  if (f) out.push(el('span', { className:'badge ' + (f.status === 'done' ? 'done' : 'repair'), textContent:STATUS[f.status] }));
+  const n = arr(p.unconfirmed).length;
+  if (n) out.push(el('span', { className:'badge warn', textContent:'? Unconfirmed' + (n > 1 ? ' (' + n + ')' : '') }));
+  return out;
+}
+
+/* ---------- part numbers, prices, sellers ---------- */
+const PN = /(?<![A-Za-z0-9])(?:(?:A ?)?\d{3}[- ]?\d{3}[- ]?\d{2}[- ]?\d{2}(?:[- ]\d{2})?|N?\d{6}-\d{6}|\d{12}|\d-\d-\d\d-\d{4})(?![A-Za-z0-9])/g;
+function partNumbers(id){
+  const p = info.get(id) || {};
+  let out = arr(p.part_numbers).map(String);
+  if (!out.length){
+    const what = String(p.what || '');
+    for (const m of what.matchAll(/part numbers?\s*(\([^)]*\))?\s*:\s*/gi))
+      out.push(...(what.slice(m.index + m[0].length).split(/ \(|\.(?:\s|$)/)[0].match(PN) || []));
+  }
+  return [...new Set(out)];
+}
+const isWeb = u => typeof u === 'string' && /^https?:\/\//i.test(u);
+const priceOf = id => (Object.prototype.hasOwnProperty.call(window.SLK_PRICES, id) && window.SLK_PRICES[id]) || {};
+const crossOf = id => arr(priceOf(id).cross).filter(c => c && c.number);
+const offersOf = id => arr(priceOf(id).offers).filter(o => o && (o.seller || o.url));
+const currencyOf = id => String((offersOf(id).find(o => o.currency) || {}).currency || 'USD');
+function rangeOf(id){
+  const r = priceOf(id).range;
+  let v = Array.isArray(r) ? r.map(Number) : offersOf(id).map(o => Number(o.price));
+  v = v.filter(n => Number.isFinite(n) && n > 0);
+  return v.length ? [Math.min(...v), Math.max(...v)] : null;
+}
+const money = (n, cur) => (cur === 'USD' ? '$' : cur + ' ') + Number(n).toFixed(2);
+const rangeText = (r, cur) => r[0] === r[1] ? money(r[0], cur) : money(r[0], cur) + ' to ' + money(r[1], cur);
+const SELLERS = [
+  ['FCP Euro', q => 'https://www.fcpeuro.com/Parts/?keywords=' + q],
+  ['Pelican Parts', q => 'https://www.pelicanparts.com/catalog/search/search.php?q=' + q],
+  ['RockAuto', q => 'https://www.rockauto.com/en/partsearch/?partnum=' + q, true], // true: finds numbers only
+  ['MB Parts Giant', q => 'https://www.mbpartsgiant.com/genuine/mercedes-benz~part~' + q, true], // the site corrects the slug
+  ['eBay', q => 'https://www.ebay.com/sch/i.html?_nkw=' + q]
+];
+// Mercedes numbers are searched without the leading A, spaces or dashes
+function searchTerm(id){
+  const n = partNumbers(id)[0];
+  if (!n) return { q:'Mercedes SLK230 R170 ' + nameOf(id).replace(/\([^)]*\)/g, '').trim(), byNumber:false };
+  return { q:/^\d-\d-/.test(n) ? n : n.replace(/^A/i, '').replace(/[- ]/g, ''), byNumber:true };
+}
+const searchLinks = id => {
+  const term = searchTerm(id);
+  return SELLERS.filter(([, , numberOnly]) => term.byNumber || !numberOnly).map(([name, url]) => ({ name, url:url(encodeURIComponent(term.q)) }));
+};
+const webLink = (url, text) => el('a', { href:url, target:'_blank', rel:'noopener', textContent:text });
+function sourcing(id, box){
+  const numbers = partNumbers(id), cross = crossOf(id), offers = offersOf(id), range = rangeOf(id), cur = currencyOf(id);
+  const line = (label, value) => el('p', null, label + ': ', el('span', { className:'pn', textContent:value }));
+  box.append(numbers.length ? line(numbers.length > 1 ? 'Part numbers' : 'Part number', numbers.join(', ')) : el('p', { textContent:'No part number on file.' }));
+  if (cross.length) box.append(el('p', { textContent:'Cross-reference numbers' }), el('ul', null, ...cross.map(c => el('li', null,
+    String(c.brand || 'Other') + ' ', el('span', { className:'pn', textContent:String(c.number) }),
+    isWeb(c.source) ? el('span', null, ' - ', webLink(c.source, 'source')) : (c.source ? ' (' + c.source + ')' : '')))));
+  if (range) box.append(el('p', { className:'total', textContent:'Price range: ' + rangeText(range, cur) + (offers.length > 1 ? ' (the offers may be different items; check each)' : ' each') }));
+  if (offers.length) box.append(el('ul', null, ...offers.map(o => {
+    const price = Number(o.price) > 0 ? money(o.price, String(o.currency || 'USD')) : 'price not listed';
+    const name = String(o.seller || 'Seller');
+    return el('li', { className:'offer' }, isWeb(o.url) ? webLink(o.url, name) : name,
+      ' - ' + price + (o.brand ? ', ' + o.brand : '') + (o.condition ? ', ' + o.condition : '') + (o.seen ? ', checked ' + o.seen : ', date not recorded') +
+      (o.note ? '. ' + o.note : ''));
+  })));
+  if (priceOf(id).note) box.append(el('p', { className:'caution', textContent:'Fit caution: ' + priceOf(id).note }));
+  if (!offers.length && !range) box.append(el('p', { className:'note', textContent:'No price checked.' }));
+  const term = searchTerm(id);
+  box.append(el('p', { className:'note', textContent:(term.byNumber ? 'Search sellers for ' + term.q : 'Search sellers by name') + '. Check fit with your VIN before ordering.' }),
+    el('div', { className:'sellers' }, ...searchLinks(id).map(l => webLink(l.url, l.name))));
+}
+
+/* ---------- your repair flags ---------- */
+const STATUS = { todo:'To do', ordered:'Ordered', done:'Done' };
+const flags = new Map();
+const LOCAL_KEY = 'slk-repairs-v1';
+const store = { ready:false, cloud:null, failed:'' };
+function cleanFlag(d){
+  return { status:STATUS[d && d.status] ? d.status : 'todo', qty:Math.min(Math.max(Math.round(Number(d && d.qty)) || 1, 1), 99),
+    note:String((d && d.note) || '').slice(0, 2000) };
+}
+function readLocal(){
+  try {
+    for (const [id, d] of Object.entries(JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'))) flags.set(id, cleanFlag(d));
+  } catch (e){ store.failed = 'Saved repairs could not be read on this device, so changes are kept only until you close the page.'; }
+  store.ready = true;
+}
+const writes = new Map(); // one write at a time per part
+function save(id){
+  if (!store.ready) return;
+  if (!store.cloud){
+    if (store.failed) return;
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(Object.fromEntries(flags))); }
+    catch (e){ notify('Your repairs could not be saved on this device.'); }
+    return;
+  }
+  const next = (writes.get(id) || Promise.resolve()).then(() => {
+    const doc = store.cloud.doc(id), f = flags.get(id);
+    return f ? doc.set({ ...f }) : doc.delete();
+  }).catch(e => { console.error(e); notify('A repair flag could not be saved. Check the connection and change it again.'); })
+    .finally(() => { if (writes.get(id) === next) writes.delete(id); });
+  writes.set(id, next);
+}
+async function startStore(){
+  let db = null, id = null;
+  try {
+    if (window.claude && window.claude.use){
+      db = await window.claude.use('db');
+      const user = db && await window.claude.use('user');
+      id = user && await user.id();
+    }
+  } catch (e){ console.error(e); }
+  if (!db || !id){ readLocal(); flagsChanged(); return; }
+  const col = db.collection('data/users/' + id);
+  const failed = e => {
+    console.error(e);
+    store.failed = 'Your saved repairs could not be loaded, so nothing can be saved right now. Reload to try again.';
+    store.ready = false; flagsChanged();
+  };
+  try {
+    col.onSnapshot(snap => {
+      // an empty cached answer does not mean nothing is stored
+      if (!store.ready && !snap.docs.length && snap.metadata && snap.metadata.fromCache) return;
+      const seen = new Set();
+      for (const doc of snap.docs){
+        seen.add(doc.id);
+        if (!writes.has(doc.id)) flags.set(doc.id, cleanFlag(doc.data()));
+      }
+      for (const key of [...flags.keys()]) if (!seen.has(key) && !writes.has(key)) flags.delete(key);
+      store.cloud = col; store.ready = true; store.failed = '';
+      flagsChanged();
+    }, failed);
+  } catch (e){ failed(e); }
+}
+function flagsChanged(){
+  for (const [id, b] of buttons) b.lastChild.replaceChildren(...badges(id));
+  // never rebuild a field someone is typing in
+  const a = document.activeElement;
+  if (!(a && $('cardBody').contains(a) && a.matches('input,textarea,select'))) renderCard(true);
+  refresh();
+}
+function setFlag(id, change){
+  if (!store.ready) return;
+  if (change === null) flags.delete(id);
+  else flags.set(id, cleanFlag({ ...flags.get(id), ...change }));
+  save(id);
+}
+function flagFields(id){
+  const f = flags.get(id);
+  const status = el('select', { className:'in' }, ...Object.entries(STATUS).map(([value, textContent]) => el('option', { value, textContent })));
+  status.value = f.status;
+  status.addEventListener('change', () => { setFlag(id, { status:status.value }); status.blur(); flagsChanged(); });
+  const qty = el('input', { className:'in', type:'number', min:1, max:99, inputMode:'numeric', value:f.qty });
+  qty.addEventListener('change', () => { setFlag(id, { qty:qty.value }); qty.value = (flags.get(id) || f).qty; qty.blur(); flagsChanged(); });
+  const note = el('textarea', { className:'in', value:f.note, maxLength:2000 });
+  let timer = 0;
+  const commit = () => {
+    clearTimeout(timer); timer = 0;
+    if (flags.has(id) && flags.get(id).note !== note.value) setFlag(id, { note:note.value });
+  };
+  note.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(commit, 800); });
+  note.addEventListener('change', commit);
+  note.addEventListener('blur', commit);
+  return [el('div', { className:'fields' }, el('label', null, 'Status', status), el('label', null, 'Quantity', qty)),
+    el('label', { className:'wide' }, 'Note', note)];
+}
+// total of everything not yet done, per currency
+function totals(){
+  const sum = new Map();
+  let unpriced = 0, open = 0;
+  for (const [id, f] of flags){
+    if (f.status === 'done') continue;
+    open++;
+    const r = rangeOf(id);
+    if (!r){ unpriced++; continue; }
+    const cur = currencyOf(id), t = sum.get(cur) || [0, 0];
+    sum.set(cur, [t[0] + r[0] * f.qty, t[1] + r[1] * f.qty]);
+  }
+  if (!open) return 'Nothing left to buy.';
+  const priced = [...sum].map(([cur, r]) => rangeText(r, cur)).join(' + ');
+  return 'Rough total, not done yet: ' + (priced || 'no prices checked') +
+    (unpriced && priced ? ' (' + unpriced + ' part' + (unpriced > 1 ? 's' : '') + ' without a price not included)' : '') + '. Before shipping and tax; a wide range can mix different items.';
+}
+const sortedFlags = () => [...flags.keys()].sort((a, b) =>
+  Object.keys(STATUS).indexOf(flags.get(a).status) - Object.keys(STATUS).indexOf(flags.get(b).status) || nameOf(a).localeCompare(nameOf(b)));
+function exportText(){
+  const lines = ['SLK 230 - my repairs', totals(), ''];
+  for (const id of sortedFlags()){
+    const f = flags.get(id), r = rangeOf(id), cur = currencyOf(id);
+    lines.push(nameOf(id) + ' [' + STATUS[f.status] + '] x' + f.qty);
+    lines.push('  Part numbers: ' + (partNumbers(id).join(', ') || 'none on file'));
+    for (const c of crossOf(id)) lines.push('  Cross-reference: ' + (c.brand || 'Other') + ' ' + c.number);
+    lines.push('  Price: ' + (r ? rangeText(r, cur) + ' each' : 'no price checked'));
+    if (priceOf(id).note) lines.push('  Fit caution: ' + priceOf(id).note);
+    for (const o of offersOf(id)) lines.push('  ' + (o.seller || 'Seller') + (Number(o.price) > 0 ? ' ' + money(o.price, String(o.currency || 'USD')) : '') +
+      (o.brand ? ' ' + o.brand : '') + (o.condition ? ' ' + o.condition : '') +
+      (o.seen ? ' (checked ' + o.seen + ')' : '') + (isWeb(o.url) ? ' ' + o.url : ''));
+    if (!offersOf(id).some(o => isWeb(o.url))) for (const l of searchLinks(id)) lines.push('  Search ' + l.name + ': ' + l.url);
+    if (f.note) lines.push('  Note: ' + f.note.replace(/\s+/g, ' '));
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+function renderMine(body){
+  if (store.failed) body.append(el('p', { className:'note', textContent:store.failed }));
+  if (!store.ready){ if (!store.failed) body.append(el('p', { textContent:'Loading your repairs...' })); return; }
+  if (!flags.size){
+    body.append(el('p', { textContent:'Nothing flagged yet. Open a part (tap it on the car or in the parts list) and press Flag for repair.' }));
+    return;
+  }
+  const total = el('p', { className:'total', textContent:totals() });
+  const out = el('textarea', { className:'in', readOnly:true, hidden:true, rows:10 });
+  out.setAttribute('aria-label', 'Repair list as text');
+  const copy = el('button', { type:'button', textContent:'Copy list' });
+  copy.addEventListener('click', async () => {
+    const text = exportText();
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; }
+    catch (e){ out.value = text; out.hidden = false; out.focus(); out.select(); copy.textContent = 'Select and copy below'; }
+  });
+  const show = el('button', { type:'button', textContent:'Show as text' });
+  show.addEventListener('click', () => { out.value = exportText(); out.hidden = !out.hidden; });
+  const row = el('div', { className:'row' }, copy, show);
+  if (!window.claude){
+    const file = el('button', { type:'button', textContent:'Save file' });
+    file.addEventListener('click', () => {
+      const a = el('a', { href:URL.createObjectURL(new Blob([exportText()], { type:'text/plain' })), download:'slk-repairs.txt' });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    row.append(file);
+  }
+  body.append(total, row, out);
+  for (const id of sortedFlags()){
+    const open = el('button', { type:'button', className:'chip', textContent:'Open part' });
+    open.addEventListener('click', () => select(id));
+    const box = el('div', { className:'mine' }, el('h4', { textContent:nameOf(id) }), ...flagFields(id));
+    sourcing(id, box);
+    const remove = el('button', { type:'button', textContent:'Remove flag' });
+    remove.addEventListener('click', () => { setFlag(id, null); flagsChanged(); });
+    box.append(el('div', { className:'row' }, open, remove));
+    box.addEventListener('change', () => { total.textContent = totals(); });
+    body.append(box);
+  }
+}
+
+/* ---------- list ---------- */
+const buttons = new Map();
+const openGroups = new Set();
+let listGroups = [];
+function buildList(){
+  const list = $('list');
+  list.textContent = ''; buttons.clear(); listGroups = [];
+  const groups = new Map(GROUPS.map(g => [g, []]));
+  for (const id of allIds){
+    const g = groupOf(id);
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(id);
+  }
+  for (const [g, ids] of groups){
+    if (!ids.length) continue;
+    const head = el('button', { type:'button', className:'head' });
+    const eye = el('button', { type:'button', className:'eye' });
+    const items = el('div', { className:'items' });
+    const row = el('div', { className:'group' }, head, eye);
+    head.addEventListener('click', () => { openGroups.has(g) ? openGroups.delete(g) : openGroups.add(g); filterList(); });
+    eye.addEventListener('click', () => {
+      if (state.hidden.has(g)) state.hidden.delete(g);
+      else {
+        state.hidden.add(g);
+        if (state.selected && groupOf(state.selected) === g) closeCard();
+      }
+      state.isolate = false;
+      refresh();
+    });
+    for (const id of ids){
+      const b = el('button', { type:'button', className:'partbtn' },
+        el('span', { textContent:nameOf(id) }), el('span', { className:'badges' }, ...badges(id)));
+      b.addEventListener('click', () => select(id));
+      buttons.set(id, b); items.append(b);
+    }
+    list.append(row, items);
+    listGroups.push({ g, ids, head, eye, row, items });
+  }
+  list.append(el('p', { className:'note', id:'noMatch', textContent:'Nothing matches.', hidden:true }));
+  if (allIds.length <= 30) for (const { g } of listGroups) openGroups.add(g);
+  filterList();
+}
+function searchText(id){
+  const p = info.get(id) || {};
+  return [id, nameOf(id), groupOf(id), p.what, ...arr(p.symptoms), ...partNumbers(id), ...crossOf(id).map(c => c.number)].join(' ').toLowerCase();
+}
+function filterList(){
+  const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
+  const filtering = words.length > 0;
+  let total = 0;
+  for (const { g, ids, head, eye, row, items } of listGroups){
+    let n = 0;
+    for (const id of ids){
+      const text = words.length ? searchText(id) : '';
+      const ok = words.every(w => text.includes(w));
+      buttons.get(id).hidden = !ok;
+      if (ok) n++;
+    }
+    total += n;
+    const open = filtering || openGroups.has(g);
+    row.hidden = !n;
+    items.hidden = !n || !open;
+    head.textContent = (open ? '\u25BE ' : '\u25B8 ') + g + ' (' + n + ')';
+    head.setAttribute('aria-expanded', open);
+    eye.hidden = !view || !ids.some(id => view.parts.has(id));
+    const shown = !state.hidden.has(g);
+    eye.textContent = shown ? 'Shown' : 'Hidden';
+    eye.setAttribute('aria-pressed', shown);
+    eye.setAttribute('aria-label', g + (shown ? ' is shown. Hide it.' : ' is hidden. Show it.'));
+  }
+  if ($('noMatch')) $('noMatch').hidden = total > 0;
+}
+
+/* ---------- card ---------- */
+function section(body, title, items, ordered){
+  if (!items.length) return;
+  body.append(el('h3', { textContent:title }),
+    el(ordered ? 'ol' : 'ul', null, ...items.map(t => el('li', { textContent:String(t) }))));
+}
+function pageRef(ref){
+  const owner = /owner/i.test(ref.manual || '');
+  const text = (owner ? 'Owner manual 1999 p. ' : 'Workshop manual p. ') + ref.page;
+  const n = parseInt(ref.page, 10);
+  if (location.protocol !== 'file:' || !n) return el('span', { className:'ref', textContent:text });
+  const file = '';
+    return el('span', { textContent:text });
+  return el('a', { className:'ref', textContent:text, href:file + '#page=' + n, target:'_blank', rel:'noopener' });
+}
+function renderCard(){
+  const id = state.selected, body = $('cardBody'), mine = !id && state.repairs;
+  const scroll = body.scrollTop;
+  $('card').hidden = !id && !mine;
+  $('cardActions').hidden = mine;
+  if (mine){
+    $('cardTitle').textContent = 'My repairs';
+    $('cardBadges').replaceChildren();
+    body.textContent = '';
+    renderMine(body);
+    body.scrollTop = scroll;
+    return;
+  }
+  if (!id) return;
+  const p = info.get(id);
+  $('cardTitle').textContent = nameOf(id);
+  $('cardBadges').replaceChildren(el('span', { className:'note', style:'margin:0 6px 0 0', textContent:groupOf(id) }), ...badges(id));
+  body.textContent = '';
+  if (view && view.showPanelState) view.showPanelState();
+  const flag = flags.get(id);
+  $('flag').disabled = !store.ready;
+  $('flag').textContent = flag ? 'Remove repair flag' : 'Flag for repair';
+  $('flag').setAttribute('aria-pressed', !!flag);
+  if (store.failed) body.append(el('p', { className:'note', textContent:store.failed }));
+  if (flag) body.append(el('div', { id:'flagBox' }, ...flagFields(id)));
+  if (view && !view.parts.has(id)) body.append(el('p', { className:'note', textContent:'There is no 3D shape for this item.' }));
+  if (!p){ body.append(el('p', { textContent:'No information is loaded for this part.' })); references(id, body); body.scrollTop = scroll; return; }
+
+  if (arr(p.unconfirmed).length){
+    const box = el('div', { className:'unconfirmed' });
+    section(box, 'Not confirmed - check before relying on it', arr(p.unconfirmed));
+    body.append(box);
+  }
+  if (p.what) body.append(el('p', { textContent:p.what }));
+  section(body, 'Symptoms', arr(p.symptoms));
+  body.append(el('h3', { textContent:'Numbers, prices and where to order' }));
+  sourcing(id, body);
+  references(id, body);
+
+  if (arr(p.before).length){
+    body.append(el('h3', { textContent:arr(p.before).every(isPartName) ? 'Comes off first' : 'Before you start' }));
+    const ul = el('ul');
+    for (const entry of arr(p.before)){
+      const li = el('li', { textContent:String(entry) });
+      for (const other of matchBefore(entry, id)){
+        const chip = el('button', { type:'button', className:'chip', textContent:'Open ' + nameOf(other) });
+        chip.addEventListener('click', () => select(other));
+        li.append(el('br'), chip);
+      }
+      ul.append(li);
+    }
+    body.append(ul);
+  }
+  section(body, 'Steps', arr(p.steps), true);
+  section(body, 'Tools', arr(p.tools));
+  if (arr(p.torques).length){
+    body.append(el('h3', { textContent:'Torques' }), el('table', null, el('tbody', null,
+      ...arr(p.torques).map(t => el('tr', null, el('td', { textContent:t.item || '' }), el('td', { textContent:t.value || '' }))))));
+  }
+  body.scrollTop = scroll;
+}
+
+/* links, local guides and manual pages: from the part itself plus guides.js (optional) */
+function references(id, body){
+  const p = info.get(id) || {}, g = (window.SLK_GUIDES || {})[id] || {};
+  const seen = new Set();
+  const once = key => !seen.has(key) && !!seen.add(key);
+  const item = (href, text, note) => el('li', null,
+    el('a', { href, target:'_blank', rel:'noopener', textContent:text }), note ? el('small', { textContent:note }) : null);
+  const list = (title, items) => {
+    if (items.length) body.append(el('h3', { textContent:title }), el('ul', { className:'links' }, ...items));
+  };
+  // local files: relative paths only, never a scheme
+  // saved files exist only in the project folder, not on the online copy
+  const onPC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (!onPC && arr(g.guides).length) body.append(el('p', { textContent:'Saved guides for this part are on your PC, in slk-explorer/guides.' }));
+  list('Guides saved on this computer', arr(onPC ? g.guides : [])
+    .filter(x => x && typeof x.path === 'string' && !/^\s*[a-z][a-z0-9+.-]+:/i.test(x.path) && once(x.path))
+    .map(x => {
+      const [file, hash] = x.path.replace(/\\/g, '/').split('#');
+      const href = file.split('/').map(encodeURIComponent).join('/') + (hash ? '#' + hash : '');
+      return item(href, x.title || x.path, x.note);
+    }));
+  list('Online guides and references', [...arr(g.links), ...arr(p.links)]
+    .filter(l => l && /^https?:\/\//i.test(l.url) && once(l.url))
+    .map(l => item(l.url, l.title || l.label || l.url, l.note)));
+
+  const pages = [...arr(p.pages), ...arr(g.pages).map(x => ({ manual:x.manual || 'Workshop', page:x.n, title:x.title }))]
+    .filter(r => r && r.page && once((/owner/i.test(r.manual || '') ? 'o' : 'w') + r.page));
+  if (pages.length) body.append(el('h3', { textContent:'Manual pages' }),
+    el('div', null, ...pages.map(r => el('div', null, pageRef(r), r.title ? el('span', { textContent:' ' + r.title }) : null))));
+}
+
+/* ---------- state changes ---------- */
+function refresh(){
+  const matched = state.selected ? firstOffIds() : new Set();
+  const first = state.firstOff ? matched : new Set();
+  for (const [id, b] of buttons){
+    b.setAttribute('aria-current', id === state.selected);
+    b.classList.toggle('first', first.has(id));
+  }
+  $('firstOff').disabled = !matched.size;
+  const ordered = arr((info.get(state.selected) || {}).before).every(isPartName);
+  $('firstOff').textContent = !matched.size ? 'No parts to remove first listed' : ordered ? 'Show what comes off first' : 'Show parts to check first';
+  $('firstOff').setAttribute('aria-pressed', state.firstOff && matched.size > 0);
+  $('isolate').disabled = !(view && view.parts.has(state.selected));
+  $('isolate').setAttribute('aria-pressed', state.isolate);
+  $('repairs').setAttribute('aria-pressed', state.repairs);
+  filterList();
+  if (view) view.paint(first);
+}
+function select(id){
+  state.selected = id;
+  openGroups.add(groupOf(id));
+  if (view && !view.parts.has(id)) state.isolate = false;
+  openSide(null);
+  renderCard();
+  $('cardBody').scrollTop = 0;
+  refresh();
+  if (view){ view.offset(); view.focus(id); }
+}
+function closeCard(){
+  if (!state.selected) state.repairs = false; // closing the My repairs view itself
+  state.selected = null; state.isolate = false;
+  $('card').classList.remove('tall');
+  $('expand').textContent = 'Expand'; $('expand').setAttribute('aria-pressed', 'false');
+  renderCard(); refresh();
+  if (view) view.offset();
+}
+function openSide(tab){
+  const side = $('side');
+  side.classList.toggle('open', !!tab);
+  if (!tab){ if (narrow.matches && side.contains(document.activeElement)) document.activeElement.blur(); return; }
+  side.dataset.tab = tab;
+  for (const b of side.querySelectorAll('#sideTabs [data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
+  side.scrollTop = 0;
+}
+
+for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => openSide(b.dataset.open));
+for (const b of document.querySelectorAll('#sideTabs [data-tab]')) b.addEventListener('click', () => openSide(b.dataset.tab));
+$('sideClose').addEventListener('click', () => openSide(null));
+$('cardClose').addEventListener('click', closeCard);
+$('expand').addEventListener('click', () => {
+  const tall = $('card').classList.toggle('tall');
+  $('expand').textContent = tall ? 'Shrink' : 'Expand';
+  $('expand').setAttribute('aria-pressed', tall);
+  if (view) view.offset();
+});
+$('isolate').addEventListener('click', () => { state.isolate = !state.isolate; refresh(); });
+$('firstOff').addEventListener('click', () => { state.firstOff = !state.firstOff; refresh(); });
+$('repairs').addEventListener('click', () => {
+  const show = !(state.repairs && !state.selected);
+  state.repairs = show; state.selected = null; state.isolate = false;
+  openSide(null);
+  renderCard();
+  $('cardBody').scrollTop = 0;
+  refresh();
+  if (view){ view.offset(); if (show) view.showRepairs(); }
+});
+$('flag').addEventListener('click', () => {
+  const id = state.selected;
+  setFlag(id, flags.has(id) ? null : {});
+  flagsChanged();
+});
+$('search').addEventListener('input', e => { state.query = e.target.value; filterList(); });
+$('showAll').addEventListener('click', () => { state.hidden.clear(); state.isolate = false; refresh(); });
+$('hideAll').addEventListener('click', () => {
+  state.selected = null; state.repairs = false; closeCard();
+  for (const { g } of listGroups) state.hidden.add(g);
+  refresh();
+});
+$('explode').addEventListener('input', e => { $('explodeOut').textContent = e.target.value + '%'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if ($('side').classList.contains('open')) openSide(null); else closeCard(); } });
+
+buildList();
+refresh();
+startStore();
+
+/* ---------- 3D ---------- */
+async function start3D(){
+  let THREE, OrbitControls;
+  try {
+    THREE = await import('three');
+    ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  } catch (e){
+    notify('The 3D library could not be downloaded, so there is no 3D view. Check the internet connection and reload. The parts list still works.');
+    return;
+  }
+  const areaModels = arr(window.SLK_MODELS).filter(f => typeof f === 'function');
+  if (typeof window.buildModel !== 'function'){
+    notify('The base 3D model (model.js) is missing or could not be read.' + (areaModels.length ? '' : ' There is no 3D view. The parts list still works.'));
+    if (!areaModels.length) return;
+  }
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  } catch (e){
+    notify('This browser could not start WebGL, so there is no 3D view. The parts list still works.');
+    return;
+  }
+
+  const scene = new THREE.Scene();
+  const lights = [new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.8)];
+  for (const [x, y, z, i] of [[3, 5, 4, 1.6], [-2, -4, -3, 1.2], [4, -2, 3, .7]]){
+    const l = new THREE.DirectionalLight(0xffffff, i); l.position.set(x, y, z); lights.push(l);
+  }
+  // layer 1 is the see-through pass for the selected part, so lights must be on it too
+  for (const l of lights){ l.layers.enable(1); scene.add(l); }
+
+  // building the car takes a few seconds on a phone, so say so and let that paint first
+  const busy = el('p', { className:'note', textContent:'Building the 3D car...', style:'position:absolute;left:0;right:0;top:45%;text-align:center' });
+  $('stage').append(busy);
+  await new Promise(r => setTimeout(r, 50));
+
+  /* merge every model */
+  const merged = {};
+  let body = null;
+  function attach(object){
+    let top = object;
+    while (top.parent) top = top.parent;
+    if (top !== scene) scene.add(top);
+  }
+  function merge(parts){
+    for (const [id, part] of Object.entries(parts || {})){
+      if (!part || !part.object || !part.object.isObject3D) continue;
+      if (merged[id]){ console.warn('Duplicate part id skipped: ' + id); continue; }
+      merged[id] = { object:part.object, explode:part.explode || new THREE.Vector3() };
+      attach(part.object);
+    }
+  }
+  if (typeof window.buildModel === 'function'){
+    try {
+      const base = window.buildModel(THREE);
+      if (base.root) attach(base.root);
+      if (base.body){ body = base.body; attach(body); }
+      merge(base.parts);
+    } catch (e){
+      console.error(e);
+      notify('The base 3D model failed to build (' + e.message + ').');
+    }
+  }
+  areaModels.forEach((build, i) => {
+    try { merge(build(THREE).parts); }
+    catch (e){ console.error(e); notify('Extra 3D model ' + (i + 1) + ' failed to build (' + e.message + ').'); }
+  });
+  busy.remove();
+  if (!Object.keys(merged).length){
+    renderer.dispose();
+    notify('No 3D parts could be built. The parts list still works.');
+    return;
+  }
+
+  const stage = $('stage');
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, narrow.matches ? 1.5 : 2));
+  renderer.autoClear = false;
+  renderer.setClearColor(0x000000, 0); // let the themed page background show
+  stage.prepend(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label', '3D model of the car. Drag to turn, pinch or scroll to zoom, tap a part for details.');
+  renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); notify('The 3D view was interrupted. Reload the page if it does not come back.'); });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { $('message').hidden = true; dirty = true; });
+
+  const camera = new THREE.PerspectiveCamera(35, 1, .03, 100);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = .12;
+  controls.screenSpacePanning = true;
+  controls.minDistance = .25; controls.maxDistance = 30;
+
+  let dirty = true, tween = null;
+  let batch = null, batchStale = true; // merged drawing, see draw()
+  let hoverId = null; // the part under the mouse
+  const hoverMat = new THREE.MeshBasicMaterial({ color:0x8fd3ff, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const hoverGhost = new THREE.MeshBasicMaterial({ color:0x8fd3ff, transparent:true, opacity:.2, depthWrite:false, depthTest:false }); // shows the hidden rest of a thin or buried part
+
+  /* parts */
+  const parts = new Map(), owner = new Map();
+  for (const [id, part] of Object.entries(merged)) owner.set(part.object, id);
+  for (const [id, part] of Object.entries(merged)){
+    const meshes = [], mats = new Set();
+    (function walk(o){
+      if (o !== part.object && owner.has(o)) return; // a nested part keeps its own meshes
+      meshes.push(o);
+      for (const m of arr(o.material)) mats.add(m);
+      o.children.forEach(walk);
+    })(part.object);
+    parts.set(id, {
+      object:part.object, explode:part.explode, home:part.object.position.clone(), shown:part.object.visible, meshes, mats:[...mats],
+      glow:[...mats].filter(m => m.emissive).map(m => ({ m, color:m.emissive.clone(), intensity:m.emissiveIntensity }))
+    });
+  }
+  allIds = [...new Set([...allIds, ...parts.keys()])];
+
+  /* body: exterior panels, optional ghost shell from model.js, wheels */
+  const hasExterior = [...parts.keys()].some(id => id.startsWith('ext_'));
+  const extWheels = [...parts.keys()].some(id => /^ext_(.*_)?(wheels?|tires?|tyres?)($|_(front|rear|left|right|assembl))/.test(id));
+  const shell = [], wheels = [];
+  if (body){
+    scene.updateMatrixWorld(true);
+    body.traverse(o => {
+      if (!o.material) return;
+      let named = false;
+      for (let a = o; a && a !== body; a = a.parent) if (/wheel|tire|tyre|rim|hub/i.test(a.name)) named = true;
+      const box = new THREE.Box3().setFromObject(o);
+      const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+      const atCorner = Math.abs(Math.abs(c.x) - 1.2) < .25 && Math.abs(c.z) > .5 && c.y < .45 && s.x < .75 && s.y < .75;
+      (named || atCorner ? wheels : shell).push(o);
+    });
+  }
+  const bodyMats = new Map();
+  function remember(m){
+    if (!bodyMats.has(m)) bodyMats.set(m, { opacity:m.transparent ? m.opacity : 1, transparent:m.transparent, depthWrite:m.depthWrite });
+  }
+  for (const o of shell) for (const m of arr(o.material)) remember(m);
+  const panelMats = new Set();
+  if (hasExterior){
+    for (const [id, part] of parts){
+      if (!id.startsWith('ext_') && groupOf(id) !== 'Body') continue;
+      for (const m of part.mats){ remember(m); panelMats.add(m); }
+    }
+    state.ghost = false; state.opacity = 100;
+    $('opacity').value = 100; $('opacityOut').textContent = '100%';
+    $('ghost').textContent = 'Ghost shell outline';
+  }
+  let userBody = null;
+
+  function applyBody(){
+    const s = state.opacity;
+    // fade the outer panels while something inside them is selected
+    const inside = hasExterior && state.selected && !['Body', 'Roof'].includes(groupOf(state.selected));
+    const panel = inside ? Math.min(s, 20) / 100 : s / 100;
+    for (const [m, base] of bodyMats){
+      let o;
+      if (userBody && m === userBody.mesh.material) o = hasExterior ? s / 100 : (s <= 50 ? .25 * s / 50 : .25 + .75 * (s - 50) / 50);
+      else if (!hasExterior) o = s <= 50 ? base.opacity * s / 50 : base.opacity + (1 - base.opacity) * (s - 50) / 50;
+      else o = panelMats.has(m) ? base.opacity * panel : base.opacity; // ghost keeps its own faintness
+      const unchanged = hasExterior && panel === 1 && panelMats.has(m);
+      const transparent = unchanged ? base.transparent : o < .99;
+      if (m.transparent !== transparent) m.needsUpdate = true;
+      m.transparent = transparent; m.opacity = o; m.depthWrite = unchanged ? base.depthWrite : !transparent;
+    }
+    const showShell = state.ghost && !state.isolate && !userBody && (hasExterior || s > 0);
+    for (const o of shell) o.visible = showShell;
+    const showWheels = !extWheels && !state.isolate;
+    for (const o of wheels) o.visible = showWheels;
+    if (userBody) userBody.group.visible = !state.isolate && s > 0;
+    $('ghost').setAttribute('aria-pressed', state.ghost);
+    dirty = true;
+  }
+
+  function paint(first){
+    unghost();
+    for (const [id, part] of parts){
+      const g = groupOf(id), wanted = id === state.selected || first.has(id);
+      const replaced = userBody && g === 'Body';
+      const faded = state.opacity === 0 && part.mats.some(m => panelMats.has(m));
+      const flagged = state.repairs && flags.has(id) && flags.get(id).status !== 'done';
+      part.object.visible = part.shown && (wanted || flagged || (!state.isolate && !state.hidden.has(g) && !replaced && !faded));
+      let color = null, strength = 1;
+      if (id === state.selected){ color = 0xd97706; strength = .85; }
+      else if (first.has(id)){ color = 0x7c3aed; strength = .9; }
+      else if (flagged){ color = 0x0e9f6e; strength = .8; }
+      for (const { m, color:c, intensity } of part.glow){
+        if (color === null){ m.emissive.copy(c); m.emissiveIntensity = intensity; }
+        else { m.emissive.setHex(color); m.emissiveIntensity = strength; }
+      }
+      const onTop = state.selected ? id === state.selected : flagged;
+      for (const o of part.meshes) onTop ? o.layers.enable(1) : o.layers.disable(1);
+    }
+    applyBody();
+    if (anim && animT > 0) runAnim(animT);
+    if (flow) ghostForFlow();
+    batchStale = true;
+  }
+
+  /* ---------- moving systems (flows.js) ---------- */
+  const flowDefs = arr(window.SLK_FLOWS).filter(f => f && typeof f.build === 'function');
+  const SPEEDS = [1, 2, 0.25, 0.5];
+  let flow = null; // { def, inst, step, variant, playing, speed }
+  const ghosted = new Map();
+  function unghost(){
+    for (const [m, b] of ghosted){
+      if (m.transparent !== b.transparent) m.needsUpdate = true;
+      m.transparent = b.transparent; m.opacity = b.opacity; m.depthWrite = b.depthWrite;
+    }
+    ghosted.clear();
+  }
+  function fade(m, level){
+    if (ghosted.has(m)) return;
+    ghosted.set(m, { transparent:m.transparent, opacity:m.opacity, depthWrite:m.depthWrite });
+    if (!m.transparent) m.needsUpdate = true;
+    m.opacity = (m.transparent ? m.opacity : 1) * level;
+    m.transparent = true; m.depthWrite = false;
+  }
+  // everything goes faint; parts of this system stay readable, parts of this step stand out
+  function ghostForFlow(){
+    const step = flow.def.steps[flow.step];
+    const keep = new Set(flow.def.keep), lit = new Set(step ? step.parts : []);
+    for (const [id, part] of parts){
+      const chosen = id === state.selected;
+      const level = chosen ? .8 : lit.has(id) ? .4 : keep.has(id) ? (step ? .1 : .2) : .045;
+      for (const m of part.mats) fade(m, level);
+      if (lit.has(id) && !chosen) for (const { m } of part.glow){ m.emissive.setHex(0xd97706); m.emissiveIntensity = .6; }
+    }
+    (function walk(o){
+      if (o === flow.inst.group) return;
+      for (const m of arr(o.material)) fade(m, .05);
+      o.children.forEach(walk);
+    })(scene);
+    dirty = true;
+  }
+  function updateFlow(dt){
+    if (!flow) return;
+    flow.inst.update(dt * flow.speed, {
+      variant:flow.variant, step:flow.def.steps[flow.step] || null, narrow:narrow.matches,
+      unit:2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / (stage.clientHeight || 1)
+    });
+    dirty = true;
+  }
+  function frameFlow(instant){
+    const step = flow.def.steps[flow.step];
+    const box = flow.inst.box(step);
+    if (box.isEmpty()) return;
+    box.expandByScalar(step ? .18 : .03);
+    // keep the car clear of the buttons along the top
+    const h = stage.clientHeight || 1, bar = $('views').offsetHeight + 16;
+    const v = { w:visible().w, h:Math.max(h - covered().y - bar - 12, 80) / h }, tall = v.w < v.h;
+    const dir = new THREE.Vector3().fromArray(tall ? flow.def.view.tall : flow.def.view.wide).normalize();
+    const center = box.getCenter(new THREE.Vector3());
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+    const up = new THREE.Vector3().crossVectors(dir, right);
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    let d = .7;
+    for (let i = 0; i < 8; i++){
+      const p = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(center);
+      d = Math.max(d, p.dot(dir) + Math.max(Math.abs(p.dot(right)) / (t * v.w), Math.abs(p.dot(up)) / (t * v.h)) * 1.06);
+    }
+    d = Math.min(d, controls.maxDistance);
+    center.addScaledVector(up, d * t * bar / h);
+    go(center, center.clone().addScaledVector(dir, d), instant);
+  }
+  function showFlowState(){
+    const { def, step } = flow, s = def.steps[step];
+    $('flowText').textContent = s ? (step + 1) + ' of ' + def.steps.length + '. ' + s.text : def.overview;
+    $('flowText').scrollTop = 0;
+    $('flowPlay').textContent = flow.playing ? 'Pause' : 'Play';
+    $('flowSpeed').textContent = flow.speed + 'x';
+    $('flowPrev').disabled = step < 0;
+    $('flowNext').disabled = step >= def.steps.length - 1;
+    $('flowAll').setAttribute('aria-pressed', step < 0);
+    const v = arr(def.variants).find(x => x.id === flow.variant);
+    $('flowVariant').hidden = !v;
+    if (v) $('flowVariant').textContent = v.label + ' (tap to change)';
+  }
+  function setFlowStep(i){
+    flow.step = Math.min(Math.max(i, -1), flow.def.steps.length - 1);
+    showFlowState(); refresh(); updateFlow(0); frameFlow();
+  }
+  function closeFlow(){
+    if (!flow) return;
+    scene.remove(flow.inst.group);
+    flow.inst.group.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      for (const m of arr(o.material)){ if (m.map) m.map.dispose(); m.dispose(); }
+    });
+    flow = null;
+    $('flow').hidden = true;
+    $('dock').classList.remove('flowing'); $('stage').classList.remove('flowing');
+    $('flowPick').value = ''; $('flowPick').classList.remove('on');
+    refresh();
+    resize();
+  }
+  function openFlow(def){
+    closeFlow(); closeAnim(); state.repairs = false; closeCard(); openSide(null);
+    shutPanels();
+    setExplode(0);
+    state.isolate = false; state.hidden.clear();
+    let inst;
+    try { inst = def.build(THREE); }
+    catch (e){ console.error(e); notify('The "' + def.name + '" animation failed (' + e.message + ').'); return; }
+    scene.add(inst.group);
+    flow = { def, inst, step:-1, variant:def.variants ? def.variants[0].id : '', speed:1,
+      playing:!matchMedia('(prefers-reduced-motion:reduce)').matches };
+    $('flowName').textContent = def.name;
+    $('flow').hidden = false;
+    $('dock').classList.add('flowing'); $('stage').classList.add('flowing');
+    $('flowPick').value = def.id; $('flowPick').classList.add('on');
+    showFlowState(); refresh(); resize(); updateFlow(0); frameFlow();
+  }
+  for (const f of flowDefs) $('flowPick').append(el('option', { value:f.id, textContent:f.name }));
+  $('flowPick').hidden = !flowDefs.length;
+  $('flowPick').addEventListener('change', e => {
+    const def = flowDefs.find(f => f.id === e.target.value);
+    e.target.blur();
+    def ? openFlow(def) : closeFlow();
+  });
+  $('flowDone').addEventListener('click', closeFlow);
+  $('flowPlay').addEventListener('click', () => { flow.playing = !flow.playing; showFlowState(); });
+  $('flowSpeed').addEventListener('click', () => { flow.speed = SPEEDS[(SPEEDS.indexOf(flow.speed) + 1) % SPEEDS.length]; showFlowState(); });
+  $('flowPrev').addEventListener('click', () => setFlowStep(flow.step - 1));
+  $('flowNext').addEventListener('click', () => setFlowStep(flow.step + 1));
+  $('flowAll').addEventListener('click', () => setFlowStep(-1));
+  $('flowVariant').addEventListener('click', () => {
+    const v = flow.def.variants;
+    flow.variant = v[(v.findIndex(x => x.id === flow.variant) + 1) % v.length].id;
+    showFlowState(); updateFlow(0);
+  });
+
+  /* Taking apart lifts the car into flat layers, one per system (bottom first). Inside a layer every
+     part keeps its place as seen from above, spread out a little, so paths do not cross and each
+     system still looks like itself. */
+  const LAYERS = [['Exhaust'], ['Transmission', 'Driveline'], ['Suspension', 'Brakes', 'Steering'], ['Cooling', 'Fuel'],
+    ['Engine'], ['Engine bay', 'Heating and A/C'], ['Body structure'], ['Electrical'], ['Cabin'], ['Body hardware'], ['Body'], ['Roof']];
+  const SPREAD = 1.25, SQUASH = .45, GAP = .12;
+  const layout = new THREE.Box3();
+  let pieces = null; // where each part sits in the assembled car, measured once
+  function measurePieces(){
+    scene.updateMatrixWorld(true);
+    const layers = LAYERS.map(() => []), box = new THREE.Box3();
+    for (const [id, part] of parts){
+      part.explode = new THREE.Vector3();
+      box.makeEmpty();
+      for (const o of part.meshes) if (o.isMesh) box.expandByObject(o);
+      if (box.isEmpty()) continue;
+      const i = LAYERS.findIndex(l => l.includes(groupOf(id)));
+      layers[i < 0 ? LAYERS.length - 2 : i].push({ part, box:box.clone(), c:box.getCenter(new THREE.Vector3()) });
+    }
+    pieces = layers.filter(l => l.length);
+  }
+  // one tall stack on a phone; two stacks side by side when the screen is wide
+  function layoutExplode(){
+    if (!pieces) measurePieces();
+    const view = visible(), columns = view.w / view.h > 1.5 ? 2 : 1;
+    const per = Math.ceil(pieces.length / columns), shift = new Map();
+    layout.makeEmpty();
+    pieces.forEach((list, n) => {
+      const column = Math.floor(n / per), x = columns > 1 ? (column ? 3 : -3) : 0;
+      if (n % per === 0) floors[column] = .05;
+      const low = Math.min(...list.map(e => e.c.y)), high = Math.max(...list.map(e => e.c.y));
+      // room for the thickest half-part above and below the layer
+      const half = Math.min(.16, Math.max(...list.map(e => (e.box.max.y - e.box.min.y) / 2)));
+      for (const e of list){
+        const move = new THREE.Vector3(x + e.c.x * SPREAD, floors[column] + half + (e.c.y - low) * SQUASH, e.c.z * SPREAD).sub(e.c);
+        shift.set(e.part.object, move);
+        layout.union(e.box.clone().translate(move));
+      }
+      floors[column] += half * 2 + (high - low) * SQUASH + GAP;
+    });
+    // a part carried inside another one only needs the difference
+    for (const part of parts.values()){
+      const move = shift.get(part.object);
+      if (!move) continue;
+      part.explode.copy(move);
+      for (let a = part.object.parent; a; a = a.parent) if (shift.has(a)){ part.explode.sub(shift.get(a)); break; }
+    }
+  }
+  const floors = [];
+  // the camera pulls back and turns side-on as the car comes apart
+  let before = null;
+  function frameExplode(v){
+    const k = v / 100;
+    if (!k){ if (before){ go(before.target, before.position, true); before = null; } return; }
+    tween = null;
+    if (!before) before = { target:controls.target.clone(), position:camera.position.clone() };
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), view = visible();
+    // keep the top of the stack clear of the buttons
+    const h = stage.clientHeight || 1, bar = $('views').offsetHeight + 16;
+    const free = Math.max(h - covered().y - bar - 12, 80) / h;
+    const centre = layout.getCenter(new THREE.Vector3()), size = layout.getSize(new THREE.Vector3());
+    const full = Math.min(Math.max(size.x / 2 / (t * view.w), size.y / 2 / (t * free)) * 1.04 + size.z / 2, controls.maxDistance);
+    centre.y += full * t * bar / h;
+    const from = before.position.clone().sub(before.target), far = from.length();
+    const dir = from.normalize().lerp(new THREE.Vector3(.4, .12, 1).normalize(), Math.min(k * 1.6, 1)).normalize();
+    const target = before.target.clone().lerp(centre, k);
+    go(target, target.clone().addScaledVector(dir, far + (full - far) * k), true);
+  }
+
+  function applyExplode(){
+    for (const part of parts.values()) part.object.position.copy(part.home).addScaledVector(part.explode, state.explode / 100);
+    dirty = true;
+  }
+
+  /* camera */
+  function covered(){
+    const card = $('card');
+    if (card.hidden || card.classList.contains('tall')) return { x:0, y:0 };
+    return narrow.matches ? { x:0, y:card.offsetHeight } : { x:card.offsetWidth, y:0 };
+  }
+  function offset(){
+    const w = stage.clientWidth || 1, h = stage.clientHeight || 1, c = covered();
+    camera.aspect = w / h;
+    if (c.x || c.y) camera.setViewOffset(w, h, c.x / 2, c.y / 2, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    dirty = true;
+  }
+  function visible(){
+    const h = stage.clientHeight || 1, c = covered();
+    // the view buttons along the top also take a little room
+    return { w:Math.max((stage.clientWidth || 1) - c.x, 80) / h, h:Math.max(h - c.y - 60, 80) / h };
+  }
+  function go(target, position, instant){
+    if (instant){ controls.target.copy(target); camera.position.copy(position); controls.update(); dirty = true; return; }
+    tween = { t:0, fromT:controls.target.clone(), fromP:camera.position.clone(), toT:target, toP:position };
+  }
+  function preset(name, instant){
+    const v = visible(), t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const tall = v.w < v.h;
+    const fit = (halfW, halfH) => Math.max(halfW / (t * v.w), halfH / (t * v.h)) * 1.08;
+    const target = new THREE.Vector3(0, .45, 0);
+    let dir, d;
+    if (name === 'below' || name === 'top'){
+      const s = name === 'top' ? 1 : -1;
+      dir = tall ? new THREE.Vector3(-s * .001, s, 0) : new THREE.Vector3(0, s, .001);
+      d = (tall ? fit(.95, 2.1) : fit(2.1, .95)) + .4;
+    } else if (name === 'side'){
+      dir = new THREE.Vector3(0, 0, 1); target.y = .65;
+      d = fit(2.1, .75) + .85;
+    } else {
+      // three-quarter view; turned further on tall screens so the car's length fits
+      dir = tall ? new THREE.Vector3(1, .75, .5) : new THREE.Vector3(.55, .5, 1);
+      d = (tall ? fit(1.8, 1.8) : fit(2.2, 1.05)) + .6;
+    }
+    go(target, target.clone().addScaledVector(dir.normalize(), Math.min(d, controls.maxDistance)), instant);
+  }
+  function focus(id){
+    const part = parts.get(id);
+    if (!part) return;
+    scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(part.object);
+    if (box.isEmpty()) return;
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const v = visible(), k = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(v.w, v.h);
+    const d = Math.max(sphere.radius * 1.25 * Math.sqrt(1 + k * k) / k, .9);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    go(sphere.center, sphere.center.clone().addScaledVector(dir, d));
+  }
+  controls.addEventListener('start', () => { tween = null; });
+
+  /* tap to pick: ignore drags and multi-finger gestures */
+  const ray = new THREE.Raycaster(), pointers = new Set();
+  let tap = null, lastTap = null;
+  const cv = renderer.domElement;
+  // A second quick tap on the same spot opens or closes the panel the first one picked. It is watched
+  // on the whole window because the first tap can slide the info card up under the finger.
+  const eatClick = e => { e.preventDefault(); e.stopPropagation(); };
+  window.addEventListener('pointerdown', e => {
+    const before = lastTap;
+    lastTap = null;
+    if (!before || e.button !== 0 || e.timeStamp - before.time > 450 || Math.hypot(e.clientX - before.x, e.clientY - before.y) > 24) return;
+    const panel = panels.find(p => p.meshes.some(m => m.o === before.o && !m.strut)) || panelOf(before.id);
+    if (!panel) return;
+    e.preventDefault();
+    e.stopPropagation();
+    // the tap must not also press whatever is now underneath it
+    window.addEventListener('click', eatClick, { capture:true, once:true });
+    setTimeout(() => window.removeEventListener('click', eatClick, { capture:true }), 600);
+    setPanel(panel, !panel.goal);
+  }, true);
+  cv.addEventListener('pointerdown', e => {
+    pointers.add(e.pointerId);
+    tap = pointers.size === 1 && e.button === 0 ? { x:e.clientX, y:e.clientY } : null;
+  });
+  cv.addEventListener('pointermove', e => { if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) tap = null; });
+  window.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); tap = null; });
+  window.addEventListener('pointerup', e => {
+    pointers.delete(e.pointerId);
+    if (!tap || e.target !== cv){ tap = null; return; }
+    tap = null;
+    const hit = pick(e);
+    if (hit){ lastTap = { id:hit.id, o:hit.o, time:e.timeStamp, x:e.clientX, y:e.clientY }; select(hit.id); }
+  });
+  // the part a click at this spot would choose
+  function pick(e){
+    const r = cv.getBoundingClientRect();
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const objects = [...parts.values()].filter(p => p.object.visible).map(p => p.object);
+    const shownInTree = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+    const idOf = o => { for (; o; o = o.parent) if (owner.has(o)) return owner.get(o); return null; };
+    // nearly invisible panels and glass let the tap through when something solid is behind
+    const solid = h => !h.object.material || arr(h.object.material).some(m => !m.transparent || m.opacity >= .6);
+    // a few nearby rays make thin parts easier to hit with a finger
+    const slack = e.pointerType === 'touch' ? 12 : 4;
+    for (const [dx, dy] of [[0, 0], [slack, 0], [-slack, 0], [0, slack], [0, -slack]]){
+      ray.setFromCamera(new THREE.Vector2((x + dx) / r.width * 2 - 1, 1 - (y + dy) / r.height * 2), camera);
+      const hits = ray.intersectObjects(objects, true).filter(h => h.object.isMesh && shownInTree(h.object));
+      const hit = hits.find(solid) || hits[0];
+      if (hit) return { id:idOf(hit.object), o:hit.object };
+    }
+    return null;
+  }
+
+  /* hover: light up the part under the mouse and name it (touch screens have no hover) */
+  const tip = document.createElement('div');
+  tip.id = 'hoverTip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let hoverAt = null, hoverTimer = 0;
+  function setHover(id){
+    if (!id) tip.hidden = true;
+    cv.style.cursor = id ? 'pointer' : '';
+    if (id !== hoverId){ hoverId = id; dirty = true; }
+  }
+  function endHover(){ hoverAt = null; clearTimeout(hoverTimer); hoverTimer = 0; setHover(null); }
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || e.buttons){ endHover(); return; }
+    hoverAt = { clientX:e.clientX, clientY:e.clientY, pointerType:e.pointerType };
+    if (hoverTimer) return;
+    hoverTimer = setTimeout(() => {
+      hoverTimer = 0;
+      if (!hoverAt) return;
+      const hit = pick(hoverAt), id = hit && hit.id;
+      setHover(id || null);
+      if (!id) return;
+      tip.textContent = (info.get(id) || {}).name || id.replace(/_/g, ' ');
+      tip.hidden = false;
+      tip.style.left = Math.min(hoverAt.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+      tip.style.top = Math.min(hoverAt.clientY + 18, innerHeight - tip.offsetHeight - 8) + 'px';
+    }, 50);
+  });
+  cv.addEventListener('pointerleave', endHover);
+  cv.addEventListener('pointerdown', endHover);
+  cv.addEventListener('wheel', endHover, { passive:true });
+
+  /* ---------- doors and panels ----------
+     Each panel swings about its own hinge, and takes its glass, trim and fittings with it. Meshes are
+     moved one by one, so parts that exist on both sides can be split between the two doors.
+     Hinge places and opening angles are estimates. */
+  const sideOf = c => c.z;
+  function doorSpec(s, key, label){
+    const lr = s < 0 ? 'left' : 'right', who = s < 0 ? 'driver' : 'passenger';
+    const mine = c => sideOf(c) * s > 0;
+    return { key, label, pivot:[.42, .6, s * .77], axis:'y', angle:s * 62, parts:[
+      'ext_door_' + lr, 'ext_window_' + lr, 'int_side_airbag_' + who, ['ext_mirrors', mine], ['int_speaker_grille', mine], ['body_door_lock_cylinder', mine],
+      ...['pull_rod', 'lock_knob', 'support_bracket', 'insulation', 'speaker_aperture_cover', 'latch', 'glass_slides_1998_99',
+        'glass_front_guide', 'glass_rear_guide', 'glass_front_seal', 'handle_outer_hardware'].map(n => 'body_door_' + n + '_' + lr),
+      'body_door_glass_retainers_2000_' + lr, 'body_window_regulator_front_' + lr, 'body_window_motor_front_' + lr, 'body_mirror_motor_' + lr,
+      ...['panel', 'pull_top', 'pull_bottom', 'pocket', 'handle_inside', 'handle_bezel', 'water_deflector'].map(n => 'int_door_' + n + '_' + who),
+      'int_mirror_triangle_cover_' + who, 'elec_front_door_speaker_' + lr, 'elec_door_tweeter_' + lr
+    ] };
+  }
+  const flap = (c, o) => !!o.userData.fuelFlap;
+  const panels = [
+    { key:'hood', label:'Hood', pivot:[.55, .87, 0], axis:'z', angle:46, parts:['ext_hood', 'body_hood_insulator', 'body_hood_latch_upper',
+      'elec_washer_nozzle_windshield_l', 'elec_washer_nozzle_windshield_r',
+      ['body_hood_hinge_left', c => c.y > .835], ['body_hood_hinge_right', c => c.y > .835], ['elec_washer_hose_heated', c => c.x < 1]],
+      // gas struts and rams: a is the end on the body, b the end on the lid
+      struts:[{ id:'body_hood_strut', a:[.82, .66, -.64], b:[1.30, .715, -.55] }] },
+    doorSpec(-1, 'doorL', 'Driver door'),
+    doorSpec(1, 'doorR', 'Passenger door'),
+    { key:'trunk', label:'Trunk', pivot:[-1.19, .9, 0], axis:'z', angle:-35, lift:[.02, .16], parts:['ext_trunk_lid', 'ext_spoiler',
+      'body_trunk_lock_cylinder', 'body_trunk_lock_rod', 'body_trunk_lock_actuator', 'body_trunk_recessed_handle',
+      'elec_third_brake_lamp', 'elec_third_brake_lamp_support', 'elec_licence_lamp', 'elec_licence_lamp_bulb',
+      'roof_tubular_frame', 'trim_trunk_lid_lining'],
+      // the roof's own lid-mounted pieces follow through the roof model
+      follow:(a, [x, y], dx, dy) => window.SLK_ROOF_LID && window.SLK_ROOF_LID(a, x, y, dx, dy),
+      also:['roof_trunk_lock', 'roof_switch_s69_12', 'roof_trunk_hinge_assembly'],
+      struts:[-1, 1].map(s => ({ id:'body_trunk_strut_' + (s < 0 ? 'left' : 'right'), a:[-1.32, .68, s * .615], b:[-1.60, .895, s * .605] })) },
+    { key:'fuel', label:'Fuel flap', pivot:[-.963, .848, .815], axis:'y', angle:105, parts:[['ext_rear_quarters', flap]] }
+  ];
+  function setupPanels(){
+    scene.updateMatrixWorld(true);
+    const box = new THREE.Box3(), c = new THREE.Vector3();
+    for (const panel of panels){
+      panel.t = 0; panel.goal = 0; panel.meshes = []; panel.ids = new Set();
+      for (const entry of panel.parts){
+        const [id, keep] = Array.isArray(entry) ? entry : [entry];
+        const part = parts.get(id);
+        if (!part) continue;
+        for (const o of part.meshes){
+          if (!o.isMesh || (keep && !keep(box.setFromObject(o).getCenter(c), o))) continue;
+          o.updateMatrix();
+          panel.meshes.push({ o, base:o.matrix.clone(), up:o.parent.matrixWorld.clone(), down:o.parent.matrixWorld.clone().invert() });
+          // a part split between panels (both mirrors, both speaker grilles) is not listed as belonging to one
+          if (!keep) panel.ids.add(id);
+        }
+      }
+      for (const id of panel.also || []) panel.ids.add(id);
+      for (const strut of panel.struts || []){
+        const part = parts.get(strut.id);
+        if (!part) continue;
+        const a = new THREE.Vector3(...strut.a), b = new THREE.Vector3(...strut.b), along = b.clone().sub(a);
+        for (const o of part.meshes){
+          if (!o.isMesh) continue;
+          // how far up the strut this piece sits: the two end fittings keep their shape
+          const at = box.setFromObject(o).getCenter(c).clone().sub(a).dot(along) / along.lengthSq();
+          o.updateMatrix();
+          panel.meshes.push({ o, base:o.matrix.clone(), up:o.parent.matrixWorld.clone(), down:o.parent.matrixWorld.clone().invert(),
+            strut:{ a, b, end:at < .08 ? 'body' : at > .9 ? 'lid' : 'rod' } });
+        }
+        panel.ids.add(strut.id);
+      }
+    }
+  }
+  const turn = new THREE.Matrix4(), back = new THREE.Matrix4(), rot = new THREE.Matrix4();
+  const stretch = new THREE.Matrix4(), still = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
+  // where a piece of a strut goes when the lid end has moved
+  function strutMatrix({ a, b, end }){
+    if (end === 'body') return still;
+    const to = b.clone().applyMatrix4(turn);
+    if (end === 'lid') return stretch.makeTranslation(to.x - b.x, to.y - b.y, to.z - b.z);
+    const was = b.clone().sub(a), now = to.sub(a);
+    const q0 = new THREE.Quaternion().setFromUnitVectors(up, was.clone().normalize()), q1 = new THREE.Quaternion().setFromUnitVectors(up, now.clone().normalize());
+    return stretch.makeTranslation(a.x, a.y, a.z)
+      .multiply(rot.makeRotationFromQuaternion(q1))
+      .multiply(rot.makeScale(1, now.length() / was.length(), 1))
+      .multiply(rot.makeRotationFromQuaternion(q0.invert()))
+      .multiply(back.makeTranslation(-a.x, -a.y, -a.z));
+  }
+  function posePanel(panel, t){
+    const ease = v => { v = Math.min(Math.max(v, 0), 1); return v * v * (3 - 2 * v); }, [x, y, z] = panel.pivot;
+    // a panel on links (the trunk) rises first, then swings
+    const rise = panel.lift ? ease(t / .6) : 0, dx = panel.lift ? panel.lift[0] * rise : 0, dy = panel.lift ? panel.lift[1] * rise : 0;
+    const a = THREE.MathUtils.degToRad(panel.angle) * ease(panel.lift ? (t - .2) / .8 : t);
+    rot[panel.axis === 'y' ? 'makeRotationY' : 'makeRotationZ'](a);
+    turn.makeTranslation(x + dx, y + dy, z).multiply(rot).multiply(back.makeTranslation(-x, -y, -z));
+    if (panel.follow) panel.follow(a, panel.pivot, dx, dy);
+    for (const m of panel.meshes){
+      if (t > 0) m.o.matrix.copy(m.down).multiply(m.strut ? strutMatrix(m.strut) : turn).multiply(m.up).multiply(m.base);
+      else m.o.matrix.copy(m.base);
+      m.o.matrixAutoUpdate = !(t > 0); // left to itself when closed, so other animations can still move it
+      m.o.matrixWorldNeedsUpdate = true;
+    }
+    dirty = true;
+  }
+  const panelOpen = () => panels.some(p => p.t > 0);
+  const panelOf = id => panels.find(p => p.ids && p.ids.has(id));
+  function showPanelState(){
+    for (const panel of panels){
+      panel.button.setAttribute('aria-pressed', panel.goal > 0);
+      panel.button.textContent = (panel.goal ? 'Close ' : 'Open ') + panel.label.toLowerCase();
+    }
+    $('panelAll').textContent = panels.every(p => p.goal) ? 'Close all' : 'Open all';
+    const mine = state.selected && panelOf(state.selected);
+    $('panelToggle').hidden = !mine;
+    if (mine) $('panelToggle').textContent = mine.button.textContent;
+  }
+  function setPanel(panel, open){
+    if (open){ closeAnim(); closeFlow(); }
+    panel.goal = open ? 1 : 0;
+    showPanelState();
+  }
+  function shutPanels(){
+    for (const panel of panels){ panel.goal = 0; if (panel.t){ panel.t = 0; posePanel(panel, 0); } }
+    showPanelState();
+  }
+  function stepPanels(dt){
+    for (const panel of panels){
+      if (panel.t === panel.goal) continue;
+      const step = reduceMotion.matches ? 1 : dt / .9;
+      panel.t = panel.goal > panel.t ? Math.min(panel.t + step, 1) : Math.max(panel.t - step, 0);
+      posePanel(panel, panel.t);
+    }
+  }
+  const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)');
+  for (const panel of panels){
+    panel.goal = 0;
+    panel.button = el('button', { type:'button' });
+    panel.button.addEventListener('click', () => setPanel(panel, !panel.goal));
+    $('panels').append(panel.button);
+  }
+  const panelAll = el('button', { type:'button', id:'panelAll' });
+  panelAll.addEventListener('click', () => { const open = !panels.every(p => p.goal); for (const p of panels) setPanel(p, open); });
+  $('panels').append(panelAll);
+  $('panelsBtn').addEventListener('click', () => {
+    const show = $('panels').hidden;
+    $('panels').hidden = !show;
+    $('panelsBtn').setAttribute('aria-expanded', show);
+  });
+  $('panelToggle').addEventListener('click', () => { const p = panelOf(state.selected); if (p) setPanel(p, !p.goal); });
+
+  /* animations (vario roof and similar) */
+  const animations = arr(window.SLK_ANIMATIONS).filter(a => a && typeof a.set === 'function');
+  let anim = null, animT = 0, animDir = 0;
+  function runAnim(t){
+    try { anim.set(t, merged); }
+    catch (e){ console.error(e); animDir = 0; notify('The "' + (anim.name || anim.id) + '" animation failed (' + e.message + ').'); }
+    dirty = true;
+  }
+  function showAnimState(){
+    $('animScrub').value = Math.round(animT * 1000);
+    $('animOut').textContent = Math.round(animT * 100) + '%';
+    const steps = arr(anim && anim.steps);
+    let i = steps.findIndex(s => animT >= s.t0 && animT < s.t1);
+    if (i < 0 && animT >= 1) i = steps.length - 1;
+    const text = i >= 0 ? 'Step ' + (i + 1) + ' of ' + steps.length + ': ' + steps[i].text : '';
+    if ($('animStep').textContent !== text) $('animStep').textContent = text;
+    $('animPause').disabled = !animDir;
+    $('animOpen').setAttribute('aria-pressed', animDir > 0);
+    $('animShut').setAttribute('aria-pressed', animDir < 0);
+  }
+  function setAnim(t){
+    if (state.explode) setExplode(0);
+    animT = Math.min(Math.max(t, 0), 1);
+    runAnim(animT);
+    showAnimState();
+  }
+  function restAnim(){
+    if (!anim) return;
+    animDir = 0;
+    if (animT > 0){ animT = 0; runAnim(0); }
+    showAnimState();
+  }
+  function closeAnim(){
+    restAnim();
+    anim = null;
+    $('anim').hidden = true;
+    for (const b of $('animButtons').children) b.setAttribute('aria-pressed', 'false');
+  }
+  function openAnim(a, button){
+    if (anim === a){ closeAnim(); return; }
+    closeFlow(); closeAnim();
+    state.repairs = false; closeCard(); openSide(null);
+    shutPanels();
+    anim = a;
+    button.setAttribute('aria-pressed', 'true');
+    $('animName').textContent = a.name || a.id;
+    $('anim').hidden = false;
+    state.hidden.delete('Roof'); state.hidden.delete('Body');
+    refresh();
+    setAnim(0);
+    resize();
+    preset('side');
+  }
+  for (const a of animations){
+    const b = el('button', { type:'button', textContent:a.name || a.id });
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => openAnim(a, b));
+    $('animButtons').append(b);
+  }
+  function play(dir){
+    if (!anim) return;
+    if (state.explode) setExplode(0);
+    if (dir > 0 && animT >= 1) animT = 0;
+    if (dir < 0 && animT <= 0) animT = 1;
+    animDir = dir;
+    setAnim(animT);
+  }
+  $('animOpen').addEventListener('click', () => play(1));
+  $('animShut').addEventListener('click', () => play(-1));
+  $('animPause').addEventListener('click', () => { animDir = 0; showAnimState(); });
+  $('animDone').addEventListener('click', closeAnim);
+  $('animScrub').addEventListener('input', e => { animDir = 0; setAnim(e.target.value / 1000); });
+
+  /* user STL body */
+  const sliders = ['stlYaw', 'stlScale', 'stlX', 'stlY', 'stlZ'];
+  function placeStl(){
+    const u = userBody;
+    u.group.position.set(0, 0, 0);
+    u.group.rotation.set(0, THREE.MathUtils.degToRad(+$('stlYaw').value), 0);
+    u.group.scale.setScalar(u.baseScale * Math.pow(4, +$('stlScale').value / 100));
+    u.group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(u.group);
+    const c = box.getCenter(new THREE.Vector3());
+    u.group.position.set(-c.x + $('stlX').value / 100, -box.min.y + $('stlY').value / 100, -c.z + $('stlZ').value / 100);
+    dirty = true;
+  }
+  function autoFit(){
+    const u = userBody;
+    for (const s of sliders) $(s).value = 0;
+    // most STL files are Z-up; then point the longest side along the car
+    u.mesh.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+    const size = u.mesh.geometry.boundingBox.getSize(new THREE.Vector3());
+    if (size.y > size.x) u.mesh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2));
+    u.baseScale = 3.995 / Math.max(size.x, size.y, size.z);
+    placeStl();
+  }
+  function removeStl(){
+    if (!userBody) return;
+    scene.remove(userBody.group);
+    userBody.mesh.geometry.dispose();
+    bodyMats.delete(userBody.mesh.material);
+    userBody.mesh.material.dispose();
+    userBody = null;
+    $('fit').hidden = true;
+    refresh();
+  }
+  $('loadStl').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', async () => {
+    const file = $('file').files[0];
+    $('file').value = '';
+    if (!file) return;
+    $('stlNote').textContent = 'Reading ' + file.name + ' ...';
+    try {
+      const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
+      const geometry = new STLLoader().parse(await file.arrayBuffer());
+      geometry.computeBoundingBox();
+      const size = geometry.boundingBox.getSize(new THREE.Vector3());
+      const longest = Math.max(size.x, size.y, size.z);
+      if (!geometry.attributes.position || !geometry.attributes.position.count || !isFinite(longest) || longest <= 0) throw new Error('no triangles found');
+      geometry.center();
+      geometry.computeBoundingBox();
+      geometry.computeVertexNormals();
+      removeStl();
+      const material = new THREE.MeshStandardMaterial({ color:0x8fa3bd, transparent:true, side:THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geometry, material);
+      const group = new THREE.Group();
+      group.add(mesh); scene.add(group);
+      userBody = { group, mesh, baseScale:1 };
+      remember(material);
+      if (state.opacity === 0){ state.opacity = 50; $('opacity').value = 50; $('opacityOut').textContent = '50%'; }
+      autoFit(); refresh();
+      $('fit').hidden = false;
+      $('stlNote').textContent = 'Using ' + file.name + ' as the body. It stays on this device and is not saved after you close the page.';
+    } catch (e){
+      console.error(e);
+      $('stlNote').textContent = 'Could not read that file as an STL (' + e.message + ').';
+    }
+  });
+  for (const s of sliders) $(s).addEventListener('input', () => { if (userBody) placeStl(); });
+  for (const b of document.querySelectorAll('[data-turn]')) b.addEventListener('click', () => {
+    if (!userBody) return;
+    const axis = new THREE.Vector3(); axis[b.dataset.turn] = 1;
+    userBody.mesh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, Math.PI / 2));
+    placeStl();
+  });
+  $('stlRefit').addEventListener('click', () => { if (userBody) autoFit(); });
+  $('stlRemove').addEventListener('click', () => { removeStl(); $('stlNote').textContent = 'Removed. Showing the built-in body.'; });
+
+  /* controls */
+  function setExplode(v){ state.explode = v; $('explode').value = v; $('explodeOut').textContent = v + '%'; applyExplode(); }
+  $('explode').addEventListener('input', e => { closeFlow(); restAnim(); if (!before) layoutExplode(); setExplode(+e.target.value); frameExplode(state.explode); });
+  $('opacity').addEventListener('input', e => {
+    state.opacity = +e.target.value; $('opacityOut').textContent = state.opacity + '%';
+    if (!hasExterior) state.ghost = true;
+    refresh();
+  });
+  $('ghost').addEventListener('click', () => { state.ghost = !state.ghost; refresh(); });
+  $('ghost').disabled = !shell.length;
+  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => {
+    openSide(null);
+    if (b.dataset.view === 'reset'){
+      closeFlow(); closeAnim(); shutPanels(); setExplode(0); before = null;
+      state.repairs = false; state.hidden.clear(); state.selected = null;
+      closeCard();
+    }
+    preset(b.dataset.view);
+  });
+
+  function showRepairs(){ closeFlow(); closeAnim(); state.hidden.clear(); preset('reset'); }
+  view = { parts, paint, offset, focus, showRepairs, showPanelState };
+
+  let lastW = 0, lastH = 0;
+  function resize(){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h || (w === lastW && h === lastH)) return;
+    lastW = w; lastH = h;
+    renderer.setSize(w, h, false);
+    offset();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  layoutExplode();
+  setupPanels();
+  showPanelState();
+  setExplode(+$('explode').value);
+  buildList();
+  renderCard();
+  offset();
+  preset('reset', true);
+  refresh();
+  if (state.selected) focus(state.selected);
+  // after the first picture is on screen
+  setTimeout(() => {
+    for (const p of panels) if (p.t) posePanel(p, 0);
+    try { buildBatch(); batchStale = true; dirty = true; }
+    catch (e){ console.error(e); batch = null; }
+    for (const p of panels) if (p.t) posePanel(p, p.t);
+  }, 300);
+
+  /* ---------- speed: draw the resting car in a few merged pieces ----------
+     Thousands of small meshes are too slow to draw one by one on a phone. Opaque meshes that look alike
+     are copied into shared buffers. A part that is selected, highlighted, hidden or faded is blanked out
+     of the shared buffer and drawn from its own meshes; taking apart and animations switch merging off. */
+
+  const lookOf = (m, g) => [m.type, m.color && m.color.getHex(), m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.roughness, m.metalness,
+    m.side, m.flatShading, m.vertexColors, m.map && m.map.uuid, m.clearcoat, m.clearcoatRoughness, m.wireframe, m.polygonOffset, m.polygonOffsetFactor,
+    m.envMapIntensity, m.depthWrite, m.depthTest, m.alphaTest, m.specular && m.specular.getHex(), m.shininess,
+    !!(m.map && g.attributes.uv), !!(m.vertexColors && g.attributes.color)].join();
+  function buildBatch(){
+    scene.updateMatrixWorld(true);
+    const looks = new Map(), ranges = new Map();
+    for (const [id, part] of parts){
+      for (const o of part.meshes){
+        const m = o.material, g = o.geometry;
+        if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(m) || !m || m.transparent || !m.visible || o.renderOrder) continue;
+        if (!g.attributes.position || !g.attributes.normal || g.morphAttributes.position || g.drawRange.count !== Infinity) continue;
+        let shown = true;
+        for (let a = o; a && a !== part.object; a = a.parent) if (!a.visible) shown = false;
+        if (!shown) continue;
+        const key = lookOf(m, g);
+        if (!looks.has(key)) looks.set(key, { material:m, list:[] });
+        looks.get(key).list.push({ id, o });
+      }
+    }
+    const group = new THREE.Group(), v = new THREE.Vector3(), nm = new THREE.Matrix3();
+    for (const { material, list } of looks.values()){
+      let nv = 0, ni = 0;
+      for (const { o } of list){ const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+      const first = list[0].o.geometry;
+      const useUv = !!(material.map && first.attributes.uv), useColor = !!(material.vertexColors && first.attributes.color);
+      const colorSize = useColor ? first.attributes.color.itemSize : 3;
+      const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), index = new Uint32Array(ni);
+      const uv = useUv ? new Float32Array(nv * 2) : null, col = useColor ? new Float32Array(nv * colorSize) : null;
+      let at = 0, ai = 0;
+      const item = { index:null, attr:null };
+      for (const { id, o } of list){
+        const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, n = P.count;
+        nm.getNormalMatrix(o.matrixWorld);
+        for (let i = 0; i < n; i++){
+          v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray(pos, (at + i) * 3);
+          v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(nor, (at + i) * 3);
+          if (uv){ uv[(at + i) * 2] = g.attributes.uv.getX(i); uv[(at + i) * 2 + 1] = g.attributes.uv.getY(i); }
+          if (col) for (let k = 0; k < colorSize; k++) col[(at + i) * colorSize + k] = g.attributes.color.getComponent(i, k);
+        }
+        const count = g.index ? g.index.count : n, start = ai, mirrored = o.matrixWorld.determinant() < 0;
+        for (let i = 0; i < count; i++) index[ai + i] = at + (g.index ? g.index.getX(i) : i);
+        if (mirrored) for (let i = 0; i + 2 < count; i += 3){ const t = index[ai + i + 1]; index[ai + i + 1] = index[ai + i + 2]; index[ai + i + 2] = t; }
+        at += n; ai += count;
+        if (!ranges.has(id)) ranges.set(id, []);
+        ranges.get(id).push({ item, o, start, count });
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geometry.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      if (uv) geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      if (col) geometry.setAttribute('color', new THREE.BufferAttribute(col, colorSize));
+      item.index = index.slice();
+      item.attr = new THREE.BufferAttribute(index, 1);
+      geometry.setIndex(item.attr);
+      group.add(new THREE.Mesh(geometry, material.clone()));
+    }
+    scene.add(group);
+    batch = { group, ranges, out:new Set() };
+  }
+  // which parts may be drawn merged right now
+  function syncBatch(){
+    batchStale = false;
+    for (const [id, part] of parts){
+      const list = batch.ranges.get(id);
+      if (!list) continue;
+      const special = id === state.selected || !part.object.visible || part.glow.some(({ m, color }) => !m.emissive.equals(color)) || part.mats.some(m => m.transparent && list.some(r => r.o.material === m));
+      if (special === batch.out.has(id)) continue;
+      special ? batch.out.add(id) : batch.out.delete(id);
+      for (const { item, start, count } of list){
+        if (special) item.attr.array.fill(0, start, start + count);
+        else item.attr.array.set(item.index.subarray(start, start + count), start);
+        item.attr.needsUpdate = true;
+      }
+    }
+  }
+  const hiddenMeshes = [];
+  function draw(){
+    const merged = !!batch && !state.explode && !flow && !(anim && animT > 0) && !panelOpen();
+    if (batch) batch.group.visible = merged;
+    if (merged){
+      if (batchStale) syncBatch();
+      for (const [id, list] of batch.ranges){
+        if (batch.out.has(id)) continue;
+        for (const { o } of list){ hiddenMeshes.push(o, o.layers.mask); o.layers.mask = 0; }
+      }
+    }
+    renderer.clear();
+    camera.layers.set(0);
+    renderer.render(scene, camera);
+    for (let i = 0; i < hiddenMeshes.length; i += 2) hiddenMeshes[i].layers.mask = hiddenMeshes[i + 1];
+    hiddenMeshes.length = 0;
+    // tint the part under the mouse, only where it can be seen
+    const hovered = hoverId && parts.get(hoverId);
+    if (hovered){
+      for (const o of hovered.meshes) o.layers.enable(2);
+      camera.layers.set(2);
+      for (const m of [hoverGhost, hoverMat]){ scene.overrideMaterial = m; renderer.render(scene, camera); }
+      camera.layers.set(0);
+      scene.overrideMaterial = null;
+      for (const o of hovered.meshes) o.layers.disable(2);
+    }
+    // draw the selected part again on top so it can be found inside the car
+    if (!state.isolate && (state.selected ? parts.has(state.selected) : state.repairs && flags.size)){
+      renderer.clearDepth();
+      camera.layers.set(1);
+      renderer.render(scene, camera);
+      camera.layers.set(0);
+    }
+  }
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let last = 0;
+  renderer.setAnimationLoop(now => {
+    const dt = Math.min(Math.max((now - last) / 1000, 0), .25); last = now;
+    if (anim && animDir){
+      const next = animT + animDir * dt / 22.6; // paces lid and roof at the speeds seen in the footage
+      if (next >= 1 || next <= 0) animDir = 0;
+      setAnim(next);
+    }
+    stepPanels(dt);
+    if (tween){
+      tween.t = reduce ? 1 : Math.min(tween.t + dt / .45, 1);
+      const k = tween.t * tween.t * (3 - 2 * tween.t);
+      controls.target.lerpVectors(tween.fromT, tween.toT, k);
+      camera.position.lerpVectors(tween.fromP, tween.toP, k);
+      if (tween.t === 1) tween = null;
+      dirty = true;
+    }
+    if (flow && flow.playing) updateFlow(Math.min(dt, .05));
+    if (controls.update() || dirty){ dirty = false; draw(); }
+  });
+}
+
+start3D().catch(e => { console.error(e); notify('The 3D view stopped with an error: ' + e.message); });
+</script>
+</body>
+</html>
