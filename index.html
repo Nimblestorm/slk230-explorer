@@ -443,7 +443,7 @@ function searchTerm(id){
 }
 const searchLinks = id => {
   const term = searchTerm(id);
-  return SELLERS.filter(([, , numberOnly]) => term.byNumber || !numberOnly).map(([name, url]) => ({ name, url:url(encodeURIComponent(term.q)) }));
+  return SELLERS.filter(([name, , numberOnly]) => (term.byNumber || !numberOnly) && (name !== 'MB Parts Giant' || window.SLK_VEHICLE.id === 'slk')).map(([name, url]) => ({ name, url:url(encodeURIComponent(term.q)) }));
 };
 const webLink = (url, text) => el('a', { href:url, target:'_blank', rel:'noopener', textContent:text });
 function sourcing(id, box){
