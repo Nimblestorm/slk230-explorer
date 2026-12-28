@@ -449,7 +449,11 @@ const webLink = (url, text) => el('a', { href:url, target:'_blank', rel:'noopene
 function sourcing(id, box){
   const numbers = partNumbers(id), cross = crossOf(id), offers = offersOf(id), range = rangeOf(id), cur = currencyOf(id);
   const line = (label, value) => el('p', null, label + ': ', el('span', { className:'pn', textContent:value }));
-  box.append(numbers.length ? line(numbers.length > 1 ? 'Part numbers' : 'Part number', numbers.join(', ')) : el('p', { textContent:'No part number on file.' }));
+  // a part linked to several catalogue numbers says what each one is
+  const named = (info.get(id) || {}).number_labels;
+  if (named) box.append(el('p', { textContent:'Part numbers' }), el('ul', null, ...numbers.map(n =>
+    el('li', null, (named[n] || 'Part') + ': ', el('span', { className:'pn', textContent:n })))));
+  else box.append(numbers.length ? line(numbers.length > 1 ? 'Part numbers' : 'Part number', numbers.join(', ')) : el('p', { textContent:'No part number on file.' }));
   if (cross.length) box.append(el('p', { textContent:'Cross-reference numbers' }), el('ul', null, ...cross.map(c => el('li', null,
     String(c.brand || 'Other') + ' ', el('span', { className:'pn', textContent:String(c.number) }),
     isWeb(c.source) ? el('span', null, ' - ', webLink(c.source, 'source')) : (c.source ? ' (' + c.source + ')' : '')))));
