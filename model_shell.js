@@ -290,6 +290,7 @@
     tuck();
     bumperFittings();
     nudge();
+    hideInside();
     trunkStar();
     brakeLamp();
     return { parts: archLiners() };
@@ -397,6 +398,48 @@
       return window.ARCH_LINERS(THREE, { front: 1.2, rear: -1.2, y: 0.31, from: 0.34, inner: 0.54 }, function (front) {
         var q = got[front ? 'ext_front_wings' : 'ext_rear_quarters'], b = got[front ? 'ext_bumper_front' : 'ext_bumper_rear'];
         return [q && q.object, b && b.object];
+      });
+    }
+
+    // the cowl dam and the mirror motors showed through the panels over them
+    function hideInside() {
+      var v = new THREE.Vector3(), box = new THREE.Box3();
+      function meshes(id) {
+        var out = [];
+        if (every[id]) { every[id].object.updateWorldMatrix(true, true); every[id].object.traverse(function (o) { if (o.isMesh) out.push(o); }); }
+        return out;
+      }
+      function reshape(o, move) {
+        var g = o.geometry.clone(), pos = g.attributes.position, back = o.matrixWorld.clone().invert();
+        for (var i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+          move(v); v.applyMatrix4(back); pos.setXYZ(i, v.x, v.y, v.z);
+        }
+        g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere(); o.geometry = g;
+      }
+      // cowl dam: any point outside the glass and paint is drawn back toward the middle of the car until just under them
+      var cover = [].concat(meshes('ext_windscreen'), meshes('ext_hood'), meshes('ext_front_wings'), meshes('ext_roof_front'));
+      var ray = new THREE.Raycaster(), from = new THREE.Vector3(), mid = new THREE.Vector3(), dir = new THREE.Vector3();
+      meshes('body_windshield_support_dam').forEach(function (o) {
+        reshape(o, function (p) {
+          mid.set(p.x, 0.5, 0); dir.copy(p).sub(mid);
+          var far = dir.length(); dir.normalize();
+          ray.set(from.copy(mid).addScaledVector(dir, 3), dir.clone().negate());
+          var hit = ray.intersectObjects(cover, false)[0], most = hit ? 3 - hit.distance - 0.012 : Infinity;
+          if (far > most && far - most < 0.12) p.copy(mid).addScaledVector(dir, most);
+        });
+      });
+      // mirror motors: smaller, and centred in their own mirror housing
+      [['body_mirror_motor_left', -1], ['body_mirror_motor_right', 1]].forEach(function (q) {
+        var motor = meshes(q[0]), shell = new THREE.Box3(), own = new THREE.Box3();
+        meshes('ext_mirrors').forEach(function (o) {
+          var pos = o.geometry.attributes.position;
+          for (var i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (v.z * q[1] > 0.7) shell.expandByPoint(v); }
+        });
+        motor.forEach(function (o) { own.union(box.setFromObject(o)); });
+        if (shell.isEmpty() || own.isEmpty()) return;
+        var to = shell.getCenter(new THREE.Vector3()), at = own.getCenter(new THREE.Vector3());
+        motor.forEach(function (o) { reshape(o, function (p) { p.sub(at).multiplyScalar(0.55).add(to); }); });
       });
     }
 
