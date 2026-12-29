@@ -16,5 +16,5 @@
     { key: 'trunk', label: 'Trunk', pivot: [-1.56, 0.87, 0], axis: 'z', angle: -55, parts: ['ext_trunk', 'ext_spoiler_small', 'ext_trunk_logo', 'ext_trim_roundel_boot', 'e30_add_toolkit'] },
     { key: 'fuel', label: 'Fuel flap', pivot: [-1.6, 0.635, 0.775], axis: 'y', angle: 105, parts: ['ext_fuel_trap'] }
   ];
-  car.files = ['e30/e30_data.js', 'e30/model_e30.js', 'e30/area_engine.js', 'e30/area_bay.js', 'e30/area_chassis.js', 'e30/area_trim.js', 'e30/area_internals.js', 'e30/area_fuelelec.js', 'e30/area_controls.js', 'e30/area_comfort.js', 'e30/partnumbers_e30.js', 'e30/guides_e30.js'];
+  car.files = ['e30/e30_data.js', 'e30/model_e30.js', 'e30/area_engine.js', 'e30/area_bay.js', 'e30/area_chassis.js', 'e30/area_trim.js', 'e30/area_internals.js', 'e30/area_fuelelec.js', 'e30/area_controls.js', 'e30/area_comfort.js', 'e30/partnumbers_e30.js', 'e30/guides_e30.js', 'manual_links.js'];
 })();

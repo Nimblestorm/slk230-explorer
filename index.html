@@ -730,7 +730,8 @@ function section(body, title, items, ordered){
 }
 function pageRef(ref){
   const owner = /owner/i.test(ref.manual || '');
-  const text = (owner ? 'Owner manual 1999 p. ' : 'Workshop manual p. ') + ref.page;
+  const other = (window.SLK_MANUALS || {})[ref.manual];
+  const text = (other ? other.label + ' p. ' : owner ? 'Owner manual 1999 p. ' : 'Workshop manual p. ') + ref.page;
   const n = parseInt(ref.page, 10);
   if (location.protocol !== 'file:' || !n) return el('span', { className:'ref', textContent:text });
   const file = '';
@@ -825,7 +826,7 @@ function references(id, body){
     .map(l => item(l.url, l.title || l.label || l.url, l.note)));
 
   const pages = [...arr(p.pages), ...arr(g.pages).map(x => ({ manual:x.manual || 'Workshop', page:x.n, title:x.title }))]
-    .filter(r => r && r.page && once((/owner/i.test(r.manual || '') ? 'o' : 'w') + r.page));
+    .filter(r => r && r.page && once((window.SLK_MANUALS || {})[r.manual] ? r.manual + r.page : (/owner/i.test(r.manual || '') ? 'o' : 'w') + r.page));
   if (pages.length) body.append(el('h3', { textContent:'Manual pages' }),
     el('div', null, ...pages.map(r => el('div', null, pageRef(r), r.title ? el('span', { textContent:' ' + r.title }) : null))));
 }

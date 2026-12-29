@@ -20,6 +20,6 @@
     { key: 'trunk', label: 'Trunk', pivot: [-1.65, 1.08, 0], axis: 'z', angle: -62, parts: ['cv_trunk', 'cv_badge_hybrid'] },
     { key: 'fuel', label: 'Fuel door', pivot: [-1.335, 0.875, -0.872], axis: 'y', angle: -105, parts: ['cv_fuel_door'] }
   ];
-  car.files = ['civic/body.js', 'civic/mech.js', 'civic/area_engine.js', 'civic/area_hybrid.js', 'civic/area_chassis.js', 'civic/area_cabin.js', 'civic/area_systems.js', 'civic/civic_data.js', 'civic/model_mod.js', 'civic/partnumbers_civic.js', 'civic/guides_civic.js'];
+  car.files = ['civic/body.js', 'civic/mech.js', 'civic/area_engine.js', 'civic/area_hybrid.js', 'civic/area_chassis.js', 'civic/area_cabin.js', 'civic/area_systems.js', 'civic/civic_data.js', 'civic/model_mod.js', 'civic/partnumbers_civic.js', 'civic/guides_civic.js', 'manual_links.js'];
   window.SLK_VEHICLES.push(car);
 })();
