@@ -311,6 +311,7 @@ fieldset{border:0;margin:0;padding:0}
 (function(){ const all = {}; Object.defineProperty(window, 'SLK_PRICES', { get:() => all, set:v => { if (v !== all) Object.assign(all, v); } }); })();</script>
 <script src="./vehicles.js"></script>
 <script src="./e30/vehicle.js" onerror="this.remove()"></script>
+<script src="./civic/vehicle.js" onerror="this.remove()"></script>
 <script src="./vehicle_loader.js"></script>
 <script type="importmap">
 {"imports":{
@@ -443,7 +444,7 @@ function searchTerm(id){
 }
 const searchLinks = id => {
   const term = searchTerm(id);
-  return SELLERS.filter(([name, , numberOnly]) => (term.byNumber || !numberOnly) && (name !== 'MB Parts Giant' || window.SLK_VEHICLE.id === 'slk')).map(([name, url]) => ({ name, url:url(encodeURIComponent(term.q)) }));
+  return SELLERS.filter(([name, , numberOnly]) => (term.byNumber || !numberOnly) && (name !== 'MB Parts Giant' || window.SLK_VEHICLE.id === 'slk') && (window.SLK_VEHICLE.sellers || [name]).includes(name)).map(([name, url]) => ({ name, url:url(encodeURIComponent(term.q)) }));
 };
 const webLink = (url, text) => el('a', { href:url, target:'_blank', rel:'noopener', textContent:text });
 function sourcing(id, box){
