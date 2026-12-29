@@ -9,7 +9,7 @@ window.SLK_VEHICLES = [
       'guides.js', 'parts.js', 'parts_exterior.js', 'parts_cabin.js', 'parts_mechanical.js',
       'parts_engine.js', 'parts_air_fuel.js', 'parts_cooling.js', 'parts_driveline.js', 'parts_rear.js',
       'parts_front.js', 'parts_bodyhw.js', 'parts_roofmech.js', 'parts_interior.js', 'parts_electrical.js',
-      'parts_trunk.js', 'model.js', 'model_exterior.js', 'model_cabin.js', 'model_mechanical.js',
+      'parts_trunk.js', 'arch_liners.js', 'model.js', 'model_exterior.js', 'model_cabin.js', 'model_mechanical.js',
       'model_engine.js', 'model_air_fuel.js', 'model_cooling.js', 'flows.js', 'model_driveline.js',
       'model_rear.js', 'model_front.js', 'model_bodyhw.js', 'model_roofmech.js', 'model_interior.js',
       'model_electrical.js', 'model_trunk.js', 'shell_data.js', 'grille.js', 'intake.js',

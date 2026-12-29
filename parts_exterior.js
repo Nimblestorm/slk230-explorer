@@ -19,7 +19,7 @@
     symptoms: ["Hood does not latch or sits uneven", "Wind noise or rattle at the front"],
     pages: [9932, 9936],
     unconfirmed: ["Hinge position (the model pivots it at the windscreen end)", COLOUR] });
-  card("ext_front_wings", "Front wings (fenders)", "The painted panels around the front wheels, left and right, with their arch liners.", {
+  card("ext_front_wings", "Front wings (fenders)", "The painted panels around the front wheels, left and right.", {
     symptoms: ["Rust or bubbling around the wheel arch", "Dents or uneven panel gaps"], unconfirmed: [YEAR] });
   ["right", "left"].forEach(function (side) {
     card("ext_door_" + side, "Door (" + side + ")", "One of the two long coupe-style doors. The window glass is a separate part here so it can be lowered in the model.", {

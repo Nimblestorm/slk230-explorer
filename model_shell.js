@@ -292,8 +292,7 @@
     nudge();
     trunkStar();
     brakeLamp();
-    archLiners();
-    return { parts: {} };
+    return { parts: archLiners() };
 
     // the download has no rear star: a ring and three tapered spokes on the tail panel above the plate (8.5 cm across, centre height measured on the video)
     function trunkStar() {
@@ -392,28 +391,12 @@
       fill('elec_third_brake_lamp_support', bar(0.001), 0.009, std(0x0c0d0e, 0.5, 0.1));
     }
 
-    // wheel arch liners, so the roof and engine bay hardware is not on show above the tyres
+    // wheel arch liners (arch_liners.js), so the roof and engine bay hardware is not on show above the tyres
     function archLiners() {
-      var caster = new THREE.Raycaster();
-      [['ext_front_wings', 1.2], ['ext_rear_quarters', -1.2]].forEach(function (q) {
-        if (!got[q[0]]) return;
-        var root = got[q[0]].object, cx = q[1], cy = 0.31, meshes = [];
-        root.updateWorldMatrix(true, true);
-        root.traverse(function (o) { if (o.isMesh) meshes.push(o); });
-        [-1, 1].forEach(function (side) {
-          function edge(x, y) { caster.set(new THREE.Vector3(x, y, side * 2), new THREE.Vector3(0, 0, -side)); var h = caster.intersectObjects(meshes, false)[0]; return h && Math.abs(h.point.z) > 0.6 ? Math.abs(h.point.z) : null; }
-          var N = 36, pts = [], tri = [];
-          for (var i = 0; i <= N; i++) {
-            var a = i * Math.PI / N, c = Math.cos(a), sn = Math.sin(a), r = 0.34, z = null;
-            while (r < 0.47 && (z = edge(cx + c * r, cy + sn * r)) === null) r += 0.004;     // out to the lip of the arch
-            var outer = z === null ? 0.74 : z - 0.012, R = Math.min(r + 0.006, 0.42);
-            pts.push(new THREE.Vector3(cx + c * R, cy + sn * R, side * outer), new THREE.Vector3(cx + c * R, cy + sn * R, side * 0.54));
-          }
-          for (i = 0; i < N; i++) { var k = i * 2; tri.push(k, k + 1, k + 3, k, k + 3, k + 2); }
-          var geo = new THREE.BufferGeometry().setFromPoints(pts); geo.setIndex(tri); geo.computeVertexNormals();
-          geo.applyMatrix4(root.matrixWorld.clone().invert());
-          root.add(new THREE.Mesh(geo.toNonIndexed(), std(0x0c0d0e, 0.95, 0)));
-        });
+      if (!window.ARCH_LINERS) return {};
+      return window.ARCH_LINERS(THREE, { front: 1.2, rear: -1.2, y: 0.31, from: 0.34, inner: 0.54 }, function (front) {
+        var q = got[front ? 'ext_front_wings' : 'ext_rear_quarters'], b = got[front ? 'ext_bumper_front' : 'ext_bumper_rear'];
+        return [q && q.object, b && b.object];
       });
     }
 
