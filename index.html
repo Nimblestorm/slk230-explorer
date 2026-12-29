@@ -729,6 +729,7 @@ function section(body, title, items, ordered){
     el(ordered ? 'ol' : 'ul', null, ...items.map(t => el('li', { textContent:String(t) }))));
 }
 function pageRef(ref){
+  if (ref.href) return el('a', { className:'ref', textContent:'LEMON manual: ' + ref.page, href:ref.href, target:'_blank', rel:'noopener' });
   const owner = /owner/i.test(ref.manual || '');
   const other = (window.SLK_MANUALS || {})[ref.manual];
   const text = (other ? other.label + ' p. ' : owner ? 'Owner manual 1999 p. ' : 'Workshop manual p. ') + ref.page;
