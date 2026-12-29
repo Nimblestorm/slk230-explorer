@@ -168,7 +168,8 @@
     parts.forEach(function (p) { link(p.id, 'Operation CHARM, free repair manuals', 'https://charm.li/', 'Pick the make, then the year and engine. Not checked that this car is listed.'); });
   }
 
-  /* links into the LEMON manuals on this PC (tools/lemon_links.py). Only when opened as a file: they are not part of any copy online. */
+  /* links into the LEMON manuals on this PC (tools/lemon_links.py). Only when opened as a file or from
+     serve_lan.py on the home network: they are not part of any copy online. */
   var car = window.SLK_VEHICLE;
-  if (car && location.protocol === 'file:') document.write('<script src="../lemon_links/' + car.id + '.js"><\/script>');
+  if (car && (location.protocol === 'file:' || /^192\.168\./.test(location.hostname))) document.write('<script src="../lemon_links/' + car.id + '.js"><\/script>');
 })();
