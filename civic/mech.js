@@ -99,7 +99,7 @@
   def('cv_dash', 'Dashboard and instrument panel', 'Cabin', 'Two level display with the digital speedometer high up. Cracking and sticky surfaces are reported in hot climates.');
   def('cv_wheel', 'Steering wheel and driver airbag', 'Cabin', 'IMPORTANT: this generation was covered by the Takata airbag recalls. Check the VIN at nhtsa.gov/recalls before anything else.',
     { links: [{ title: 'Check your VIN for open recalls (NHTSA)', url: 'https://www.nhtsa.gov/recalls' }] });
-  def('cv_console', 'Center console and shifter', 'Cabin', 'Gear selector for the CVT.');
+  def('cv_console', 'Center console', 'Cabin', 'Holds the cup holders, armrest box and shifter surround.');
   def('cv_seat_fl', 'Driver seat', 'Cabin', 'Has side airbags: disconnect the battery and wait before unplugging anything under it.');
   def('cv_seat_fr', 'Front passenger seat', 'Cabin', 'Has an occupant weight sensor for the airbag.');
   def('cv_seat_rear', 'Rear seat', 'Cabin', 'The cushion comes out to reach the fuel pump area, and the back hides the hybrid battery unit.');
